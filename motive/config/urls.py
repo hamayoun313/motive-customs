@@ -10,6 +10,19 @@ from apps.storefront.sitemaps import SITEMAPS
 handler404 = "apps.storefront.views.error_404"
 handler500 = "apps.storefront.views.error_500"
 
+
+def _admin_login(request, extra_context=None):
+    # Django admin's own login form has no TOTP step or rate limiting; use the site's login instead.
+    from django.contrib.auth.views import redirect_to_login
+    from django.core.exceptions import PermissionDenied
+
+    if request.user.is_authenticated:
+        raise PermissionDenied
+    return redirect_to_login(request.GET.get("next") or request.get_full_path(), "accounts:login")
+
+
+admin.site.login = _admin_login
+
 urlpatterns = [
     path("django-admin/", admin.site.urls),
     path("dashboard/", include("apps.dashboard.urls")),

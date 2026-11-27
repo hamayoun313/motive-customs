@@ -730,7 +730,7 @@ section { position: relative; }
   font-weight: 700;
   margin-bottom: 18px;
 }
-.process-item h4 { color: #fff; font-size: 16px; margin-bottom: 10px; }
+.process-item h4, .process-item h3 { color: #fff; font-size: 16px; margin-bottom: 10px; }
 .process-item p { font-size: 14px; margin: 0; }
 
 /* ---------- Shop preview / products ---------- */
@@ -1034,7 +1034,7 @@ section { position: relative; }
 }
 .footer-social a:hover { border-color: var(--red); color: var(--red); }
 .footer-social svg { width: 16px; height: 16px; }
-.footer-col h5 {
+.footer-col h5, .footer-col h3 {
   font-family: 'Oswald', sans-serif;
   font-size: 13px;
   letter-spacing: .12em;

@@ -101,12 +101,12 @@
       </div>
       {% for col in footer_columns %}
       <div class="footer-col">
-        <h5>{{ col.title }}</h5>
+        <h3>{{ col.title }}</h3>
         <ul>{% for link in col.links %}<li><a href="{{ link.url }}"{% if link.open_in_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ link.label }}</a></li>{% endfor %}</ul>
       </div>
       {% endfor %}
       <div class="footer-col">
-        <h5>Contact</h5>
+        <h3>Contact</h3>
         <ul>
           {% if business.phone %}<li><a href="tel:{{ business.phone|tel_href }}">{{ business.phone }}</a></li>{% endif %}
           {% if business.email %}<li><a href="mailto:{{ business.email }}">{{ business.email }}</a></li>{% endif %}

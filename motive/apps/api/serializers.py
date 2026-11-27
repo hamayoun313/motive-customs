@@ -59,6 +59,8 @@ class ProductListSerializer(serializers.ModelSerializer):
     price = serializers.DecimalField(source="current_price", max_digits=10, decimal_places=2, read_only=True)
     regular_price = serializers.DecimalField(source="price", max_digits=10, decimal_places=2, read_only=True)
     image = serializers.SerializerMethodField()
+    on_sale = serializers.BooleanField(read_only=True)
+    availability = serializers.CharField(read_only=True)
 
     class Meta:
         model = Product
@@ -75,6 +77,7 @@ class ProductDetailSerializer(ProductListSerializer):
     fitments = FitmentSerializer(many=True, read_only=True)
     images = serializers.SerializerMethodField()
     specs = serializers.SerializerMethodField()
+    requires_fitment_confirmation = serializers.BooleanField(read_only=True)
 
     class Meta(ProductListSerializer.Meta):
         fields = ProductListSerializer.Meta.fields + [

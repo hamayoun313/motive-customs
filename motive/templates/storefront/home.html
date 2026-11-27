@@ -173,7 +173,7 @@
   <div class="container">
     <div class="section-head reveal"><div>{% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}<h2>{{ s.heading }}</h2></div></div>
     <div class="process-list reveal">
-      {% for title, text in s.body_pairs %}<div class="process-item"><div class="step-no">{{ forloop.counter|stringformat:"02d" }}</div><h4>{{ title }}</h4><p>{{ text }}</p></div>{% endfor %}
+      {% for title, text in s.body_pairs %}<div class="process-item"><div class="step-no">{{ forloop.counter|stringformat:"02d" }}</div><h3>{{ title }}</h3><p>{{ text }}</p></div>{% endfor %}
     </div>
   </div>
 </section>
@@ -182,7 +182,7 @@
 <section class="trust-band">
   <div class="container trust-row">
     {% for title, text in s.body_pairs %}
-    <div class="trust-item reveal">{% cycle "tool" "shield" "truck" "clock" as ic silent %}{% icon ic %}<div><h4>{{ title }}</h4><p>{{ text }}</p></div></div>
+    <div class="trust-item reveal">{% cycle "tool" "shield" "truck" "clock" as ic silent %}{% icon ic %}<div><h3>{{ title }}</h3><p>{{ text }}</p></div></div>
     {% endfor %}
   </div>
 </section>

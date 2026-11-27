@@ -191,7 +191,8 @@ def order_document(request, pk, kind):
     business = BusinessSettings.load()
     return render(request, "dashboard/order_document.html", {
         "order": order, "kind": kind, "business": business,
-        "is_tax_invoice": kind == "invoice" and business.gst_registered and bool(business.abn) and order.is_paid,
+        "is_tax_invoice": (kind == "invoice" and business.gst_registered and bool(business.abn)
+                           and business.tax_settings_confirmed and order.is_paid),
     })
 
 

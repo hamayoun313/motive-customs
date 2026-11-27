@@ -11,3 +11,8 @@ staticfiles/
 .coverage
 htmlcov/
 .DS_Store
+
+# local QA output
+qa/
+private_media/
+.test-private-media/

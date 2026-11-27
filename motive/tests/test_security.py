@@ -76,6 +76,19 @@ def test_enquiry_photos_are_staff_only(client, make_user, seeded):
     assert client.get(url).status_code == 403
     client.force_login(make_user(rbac.SALES_MANAGER))
     assert client.get(url).status_code == 200
+    assert client.get(url)["Cache-Control"].startswith("private")
+
+
+@pytest.mark.django_db
+def test_enquiry_photos_use_private_storage(settings):
+    from pathlib import Path
+
+    from apps.services.models import Enquiry, EnquiryAttachment
+    e = Enquiry.objects.create(name="A", email="a@example.test")
+    att = EnquiryAttachment.objects.create(enquiry=e, file=SimpleUploadedFile("a.webp", _png_bytes()))
+    path = Path(att.file.path).resolve()
+    assert Path(settings.MEDIA_ROOT).resolve() not in path.parents
+    assert Path(settings.STORAGES["private"]["OPTIONS"]["location"]).resolve() in path.parents
 
 
 @pytest.mark.django_db

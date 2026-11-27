@@ -113,6 +113,18 @@ def test_staff_api_requires_permission(client, make_user):
 
 
 @pytest.mark.django_db
+def test_django_admin_login_goes_through_mfa_login(client, make_user):
+    r = client.get("/django-admin/")
+    assert r.status_code == 302
+    r = client.get(r["Location"])
+    assert r.status_code == 302 and r["Location"].startswith("/account/login/")
+    r = client.post("/django-admin/login/", {"username": "x@example.test", "password": "x"})
+    assert r.status_code == 302 and r["Location"].startswith("/account/login/")
+    client.force_login(make_user(rbac.OWNER))  # role owner, but not a Django superuser
+    assert client.get("/django-admin/").status_code in (302, 403)
+
+
+@pytest.mark.django_db
 def test_api_docs_staff_only(client, make_user):
     assert client.get("/api/v1/schema/").status_code in (401, 403)
     client.force_login(make_user(rbac.OWNER))

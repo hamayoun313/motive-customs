@@ -69,6 +69,7 @@ a.dstat:hover { border-color: var(--muted-dark); }
 .dbtn-danger { background: transparent; border-color: rgba(214,31,38,.6); color: #ff7b80 !important; }
 .dbtn-danger:hover { background: rgba(214,31,38,.12); }
 .dbtn-sm { padding: 6px 11px; font-size: 12px; }
+@media (pointer: coarse), (max-width: 640px) { .dbtn-sm { min-height: 36px; } }
 .dbtn[disabled] { opacity: .5; cursor: not-allowed; }
 
 /* tables */

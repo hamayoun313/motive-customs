@@ -125,6 +125,11 @@ class Enquiry(TimeStamped):
         return " ".join(b for b in [self.vehicle_year, self.vehicle_make, self.vehicle_model, self.vehicle_variant] if b)
 
 
+def private_storage():
+    from django.core.files.storage import storages
+    return storages["private"]
+
+
 def enquiry_upload_to(instance, filename):
     return f"enquiries/{instance.enquiry_id}/{uuid.uuid4().hex}.webp"
 
@@ -134,7 +139,7 @@ class EnquiryAttachment(models.Model):
     enquiry = models.ForeignKey(Enquiry, on_delete=models.CASCADE, related_name="attachments")
     kind = models.CharField(max_length=10, choices=[(VEHICLE, "Vehicle photo"), (REFERENCE, "Reference image")],
                             default=VEHICLE)
-    file = models.ImageField(upload_to=enquiry_upload_to)
+    file = models.ImageField(upload_to=enquiry_upload_to, storage=private_storage)
     original_filename = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

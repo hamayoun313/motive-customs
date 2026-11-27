@@ -5,6 +5,6 @@ ENVIRONMENT = "development"
 DEBUG = env_bool("DJANGO_DEBUG", True)
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    **STORAGES,  # noqa: F405
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }

@@ -221,6 +221,27 @@ def test_refund_with_restock(client, product, shipping, fake_stripe, make_user):
 
 
 @pytest.mark.django_db
+def test_invoice_only_says_tax_invoice_when_gst_confirmed(client, product, shipping, fake_stripe, make_user):
+    from apps.core import permissions as rbac
+    from apps.core.models import BusinessSettings
+    p, v = product
+    add_to_cart(client, v)
+    checkout(client, shipping.pickup)
+    order = Order.objects.get()
+    signed_webhook(client, session_completed_event(order, Payment.objects.get(order=order)))
+    client.force_login(make_user(rbac.OWNER))
+    url = f"/dashboard/orders/{order.pk}/invoice/"
+    assert "TAX INVOICE" not in client.get(url).content.decode()
+    BusinessSettings.load()
+    BusinessSettings.objects.update(gst_registered=True, abn="12 345 678 901")
+    assert "TAX INVOICE" not in client.get(url).content.decode()
+    BusinessSettings.objects.update(tax_settings_confirmed=True)
+    from django.core.cache import cache
+    cache.clear()
+    assert "TAX INVOICE" in client.get(url).content.decode()
+
+
+@pytest.mark.django_db
 def test_refund_requires_permission(client, product, shipping, fake_stripe, make_user):
     from apps.core import permissions as rbac
     p, v = product
