@@ -1,0 +1,6 @@
+{% extends "accounts/_layout.html" %}
+{% block title %}Order {{ order.number }} | {{ business.business_name }}{% endblock %}
+{% block account %}
+<a class="text-link" href="{% url 'accounts:orders' %}">← All orders</a>
+<div class="account-order">{% include "storefront/partials/order_detail.html" %}</div>
+{% endblock %}

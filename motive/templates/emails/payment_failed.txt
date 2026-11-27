@@ -1,0 +1,10 @@
+{% autoescape off %}Hi {{ order.first_name }},
+
+Your payment for order {{ order.number }} wasn't successful, so nothing has been charged for this attempt.
+
+If you'd still like to go ahead, you can try again here:
+{{ SITE_URL }}{{ order.get_absolute_url }}
+
+Need a hand? Reply to this email{% if business.phone %} or call {{ business.phone }}{% endif %}.
+
+{{ business.business_name }}{% endautoescape %}

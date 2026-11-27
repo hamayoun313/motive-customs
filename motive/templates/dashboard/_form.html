@@ -1,0 +1,13 @@
+{% if form.non_field_errors %}<div class="dash-msg dash-msg-error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+<div class="dgrid">
+  {% for field in form.visible_fields %}
+    {% with t=field.field.widget.input_type %}
+    {% if field.field.widget.attrs.rows or field.field.widget.allow_multiple_selected or t == "file" %}
+      {% include "dashboard/_field.html" with wide=True %}
+    {% else %}
+      {% include "dashboard/_field.html" %}
+    {% endif %}
+    {% endwith %}
+  {% endfor %}
+</div>

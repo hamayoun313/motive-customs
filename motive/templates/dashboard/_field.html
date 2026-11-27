@@ -1,0 +1,12 @@
+{% with w=field.field.widget.input_type %}
+<div class="dfield{% if field.errors %} has-error{% endif %}{% if w == 'checkbox' %} dfield-check{% endif %}{% if wide %} wide{% endif %}">
+  {% if w == "checkbox" %}
+    <label>{{ field }} <span>{{ field.label }}</span></label>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="dhelp">{{ field.help_text|safe }}</div>{% endif %}
+  {% for e in field.errors %}<div class="derr">{{ e }}</div>{% endfor %}
+</div>
+{% endwith %}

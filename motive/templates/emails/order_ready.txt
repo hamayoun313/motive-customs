@@ -1,0 +1,13 @@
+{% autoescape off %}Hi {{ order.first_name }},
+
+Order {{ order.number }} is ready{% if order.fulfilment_method == "pickup" %} to collect{% endif %}.
+{% if business.address_display %}
+Address: {{ business.address_display }}{% endif %}{% if business.trading_hours %}
+Hours:
+{{ business.trading_hours }}{% endif %}{% if business.pickup_instructions %}
+
+{{ business.pickup_instructions }}{% endif %}
+
+Please bring your order number. Order status: {{ SITE_URL }}{{ order.get_absolute_url }}
+
+{{ business.business_name }}{% endautoescape %}

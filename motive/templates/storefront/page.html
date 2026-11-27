@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}{{ page.seo_title|default:page.title }} | {{ business.business_name }}{% endblock %}
+{% block meta_description %}{{ page.seo_description|default:page.intro|truncatechars:160 }}{% endblock %}
+{% block robots %}{% if not page.is_live or page.is_draft_policy %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+{% block content %}
+{% if not page.is_live %}<div class="preview-banner">Preview — this page is a draft and not visible to customers.</div>{% endif %}
+<section class="page-hero">
+  {% if page.hero_image %}<img class="page-hero-img" src="{{ page.hero_image.url }}" alt="" fetchpriority="high">{% endif %}
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">{{ page.title }}</span></nav>
+    {% if page.eyebrow %}<div class="eyebrow">{{ page.eyebrow }}</div>{% endif %}
+    <h1>{{ page.title }}</h1>
+    {% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
+  </div>
+</section>
+<section class="section-tight section-black">
+  <div class="container prose-wrap">
+    {% if page.is_draft_policy %}
+    <div class="notice notice-warn">{% icon "alert" %}<span><strong>Draft policy — pending owner approval.</strong> This text is a placeholder and has not been reviewed by Motive Customs or a legal adviser. Nothing here limits your rights under the Australian Consumer Law.</span></div>
+    {% endif %}
+    <div class="prose">{{ page.body|rich }}</div>
+    {% if page.updated_at %}<p class="fine-print">Last updated {{ page.updated_at|date:"j F Y" }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Builds gallery{% endblock %}
+{% block crumbs %}Content / Builds gallery{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>Builds gallery</h1><p>Completed customer builds with before/after photos. Only publish real Motive Customs work with the customer's permission.</p></div>
+  <div class="dhead-actions"><a class="dbtn" href="{% url 'dashboard:project_new' %}">+ New build</a></div></div>
+<div class="dimg-grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
+  {% for p in projects %}
+  <a class="dimg-card" href="{% url 'dashboard:project_edit' p.pk %}">
+    {% if p.cover_url %}<img src="{{ p.cover_url }}" alt="" loading="lazy">{% else %}<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">{% endif %}
+    <div class="body"><strong>{{ p.title }}</strong><span class="cap">{{ p.vehicle_name }}</span>
+      <span>{% if p.status == "published" %}<span class="status-pill status-paid">Published</span>{% else %}<span class="status-pill">Draft</span>{% endif %}{% if p.is_sample %} <span class="badge badge-warn">Sample</span>{% endif %}{% if p.is_featured %} <span class="badge">Featured</span>{% endif %}</span></div>
+  </a>
+  {% empty %}<p class="dmuted">No builds yet. Add your first completed project.</p>{% endfor %}
+</div>
+{% endblock %}

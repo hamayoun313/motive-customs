@@ -1,0 +1,68 @@
+{% load static store %}<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>{% if kind == "invoice" %}{% if is_tax_invoice %}Tax invoice{% else %}Invoice{% endif %}{% else %}Packing slip{% endif %} {{ order.number }}</title>
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body style="background:#e9e9ec;margin:0">
+<div class="doc-toolbar">
+  <button class="dbtn" type="button" data-print>Print / save as PDF</button>
+  <a class="dbtn dbtn-ghost" style="background:#fff;color:#111!important" href="{% url 'dashboard:order' order.pk %}">Back to order</a>
+</div>
+<div class="doc">
+  <div class="doc-head">
+    <div>
+      <h1>{% if kind == "invoice" %}{% if is_tax_invoice %}TAX INVOICE{% else %}INVOICE{% endif %}{% else %}PACKING SLIP{% endif %}</h1>
+      <p class="muted">Order {{ order.number }} · {{ order.placed_at|date:"j F Y" }}</p>
+      {% if kind == "invoice" and not order.is_paid %}<p><strong>NOT PAID</strong></p>{% endif %}
+    </div>
+    <div style="text-align:right">
+      <strong>{{ business.legal_name|default:business.business_name }}</strong><br>
+      {% if business.abn %}ABN {{ business.abn }}<br>{% endif %}
+      {% if business.address_display %}{{ business.address_display }}<br>{% endif %}
+      {% if business.email %}{{ business.email }}<br>{% endif %}
+      {% if business.phone %}{{ business.phone }}{% endif %}
+    </div>
+  </div>
+  <div class="doc-head">
+    <div>
+      <strong>{% if kind == "invoice" %}Bill to{% else %}Ship to{% endif %}</strong><br>
+      {{ order.customer_name }}<br>
+      {% if kind == "invoice" and order.billing_address_lines %}{% for l in order.billing_address_lines %}{{ l }}<br>{% endfor %}
+      {% elif order.shipping_address_lines %}{% for l in order.shipping_address_lines %}{{ l }}<br>{% endfor %}{% endif %}
+      {{ order.email }}{% if order.phone %}<br>{{ order.phone }}{% endif %}
+    </div>
+    <div style="text-align:right">
+      <strong>{{ order.get_fulfilment_method_display }}</strong><br>
+      {{ order.shipping_method_name }}
+      {% if order.vehicle_details %}<br>Vehicle: {{ order.vehicle_details }}{% endif %}
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Item</th><th>SKU</th>{% if kind == "invoice" %}<th class="num">Unit</th>{% endif %}<th class="num">Qty</th>{% if kind == "invoice" %}<th class="num">Amount</th>{% else %}<th>Packed</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for i in order.items.all %}
+      <tr><td>{{ i.product_name }}{% if i.variant_name %}<br><span class="muted">{{ i.variant_name }}</span>{% endif %}</td><td>{{ i.sku }}</td>
+        {% if kind == "invoice" %}<td class="num">{{ i.unit_price|money2 }}</td>{% endif %}<td class="num">{{ i.quantity }}</td>
+        {% if kind == "invoice" %}<td class="num">{{ i.line_total|money2 }}</td>{% else %}<td>☐</td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if kind == "invoice" %}
+  <table style="width:auto;margin-left:auto">
+    <tr><td>Subtotal</td><td class="num">{{ order.subtotal|money2 }}</td></tr>
+    {% if order.discount_total %}<tr><td>Discount</td><td class="num">−{{ order.discount_total|money2 }}</td></tr>{% endif %}
+    <tr><td>Delivery</td><td class="num">{{ order.shipping_total|money2 }}</td></tr>
+    <tr><td><strong>Total (AUD)</strong></td><td class="num"><strong>{{ order.total|money2 }}</strong></td></tr>
+    {% if is_tax_invoice %}<tr><td>GST included</td><td class="num">{{ order.tax_total|money2 }}</td></tr>{% endif %}
+    {% if order.refunded_total %}<tr><td>Refunded</td><td class="num">−{{ order.refunded_total|money2 }}</td></tr>{% endif %}
+  </table>
+  {% if not is_tax_invoice %}<p class="muted" style="font-size:11px">This document is not a tax invoice.{% if not business.gst_registered %} GST is not charged.{% endif %}</p>{% endif %}
+  {% endif %}
+</div>
+<script src="{% static 'js/dashboard.js' %}" defer></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block crumbs %}Business / Settings{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>Business settings</h1><p>Shown across the website, emails and invoices. Changes are recorded in the audit log.</p></div></div>
+<div class="dnotice">Only enter real, owner-confirmed details. Don't guess an ABN, address, GST status or policy wording. Invoices are only labelled “Tax invoice” when GST registration and an ABN are confirmed.</div>
+<div class="dstats">
+  <div class="dstat"><div class="k">Environment</div><div class="v" style="font-size:20px">{{ environment|title }}</div></div>
+  <div class="dstat"><div class="k">Stripe</div><div class="v" style="font-size:20px">{{ stripe_mode }}</div><div class="s">Keys live in server environment variables, never here.</div></div>
+  <div class="dstat"><div class="k">Email sending</div><div class="v" style="font-size:16px;overflow-wrap:anywhere">{{ email_backend|cut:"django.core.mail.backends." }}</div></div>
+</div>
+<form method="post" enctype="multipart/form-data" class="dcard">
+  {% csrf_token %}
+  {% include "dashboard/_form.html" %}
+  <div class="dactions"><button class="dbtn" type="submit">Save settings</button></div>
+</form>
+{% endblock %}

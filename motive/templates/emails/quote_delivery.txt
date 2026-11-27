@@ -1,0 +1,14 @@
+{% load store %}{% autoescape off %}Hi {{ quote.customer_name }},
+
+Your quote {{ quote.number }}{% if quote.vehicle %} for your {{ quote.vehicle }}{% endif %} is ready.
+
+{% for i in quote.items.all %}- {{ i.description }} — {{ i.line_total|money2 }}
+{% endfor %}
+Total: {{ quote.total|money2 }} AUD{% if quote.tax_total %} (includes GST {{ quote.tax_total|money2 }}){% endif %}{% if quote.valid_until %}
+Valid until: {{ quote.valid_until|date:"j F Y" }}{% endif %}
+
+View, accept or decline your quote online:
+{{ SITE_URL }}{{ quote.get_absolute_url }}
+
+{{ business.business_name }}{% if business.phone %}
+{{ business.phone }}{% endif %}{% endautoescape %}

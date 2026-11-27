@@ -1,0 +1,9 @@
+{% autoescape off %}Hi {{ order.first_name }},
+
+Order {{ order.number }} has been marked as delivered. We hope you love it.
+
+If anything isn't right, reply to this email and we'll help.
+
+Order status: {{ SITE_URL }}{{ order.get_absolute_url }}
+
+{{ business.business_name }}{% endautoescape %}

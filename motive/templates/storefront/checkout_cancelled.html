@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}Payment Not Completed | {{ business.business_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container narrow center">
+    <h1>Payment not completed.</h1>
+    <p>No payment was taken for order <strong>{{ order.number }}</strong>. Your cart is still saved, so you can try again whenever you're ready.</p>
+    <div class="hero-actions center">
+      {% if order.status == "pending_payment" and not order.is_paid %}
+      <form method="post" action="{% url 'storefront:order_pay' order.public_token %}">{% csrf_token %}<button class="btn btn-primary">Try Payment Again</button></form>
+      {% endif %}
+      <a href="{% url 'storefront:cart' %}" class="btn btn-outline">Back To Cart</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

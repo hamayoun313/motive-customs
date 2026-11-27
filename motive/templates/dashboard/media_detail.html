@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Media{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:media' %}">Media library</a> / {{ asset.title|default:asset.original_filename|default:asset.pk }}{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>{{ asset.title|default:asset.original_filename|default:"Media item" }}</h1>
+  <p>{% if asset.width %}{{ asset.width }}×{{ asset.height }} · {% endif %}{% if asset.size_bytes %}{{ asset.size_bytes|filesizeformat }} · {% endif %}uploaded {{ asset.created_at|date:"j M Y" }}{% if asset.uploaded_by %} by {{ asset.uploaded_by.full_name }}{% endif %}</p></div></div>
+<div class="dcols">
+  <div class="dcard">
+    {% if asset.kind == "image" %}<img src="{{ asset.url }}" alt="{{ asset.alt_text }}" style="max-width:100%;height:auto;border-radius:8px;display:block">
+    <p class="small dmuted" style="margin-top:10px">Web copy: <span class="mono">{{ asset.url }}</span></p>
+    {% else %}<p><a href="{{ asset.video_url }}" target="_blank" rel="noopener noreferrer">{{ asset.video_url }}</a></p>{% endif %}
+  </div>
+  <div>
+    <div class="dcard"><h2>Details</h2>
+      <form method="post">{% csrf_token %}
+        {% for field in form %}{% include "dashboard/_field.html" with wide=True %}{% endfor %}
+        <div class="dactions"><button class="dbtn" type="submit">Save</button></div>
+      </form>
+    </div>
+    <div class="dcard"><h2>Used by</h2>
+      {% for r in refs %}<p class="small">{{ r }}</p>{% empty %}<p class="dmuted small">Not used anywhere.</p>{% endfor %}
+      <form method="post" data-confirm="Delete this file permanently?">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button class="dbtn dbtn-danger dbtn-sm" type="submit"{% if refs %} disabled title="Remove it from the items above first"{% endif %}>Delete file</button></form>
+    </div>
+  </div>
+</div>
+{% endblock %}

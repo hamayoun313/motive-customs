@@ -1,0 +1,59 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Enquiry {{ enquiry.reference }}{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:enquiries' %}">Enquiries</a> / {{ enquiry.reference }}{% endblock %}
+{% block content %}
+<div class="dhead">
+  <div><h1>{{ enquiry.name }}</h1><p>{{ enquiry.get_kind_display }} · {{ enquiry.reference }} · received {{ enquiry.created_at|date:"l j F Y, g:i a" }}</p>
+    <p><span class="status-pill">{{ enquiry.get_status_display }}</span></p></div>
+  {% if can_edit %}<div class="dhead-actions">
+    <form method="post" action="{% url 'dashboard:enquiry_quote' enquiry.pk %}">{% csrf_token %}<button class="dbtn" type="submit">Prepare quote</button></form>
+  </div>{% endif %}
+</div>
+<div class="dcols">
+  <div>
+    <div class="dcard"><h2>Request</h2>
+      <dl class="dkv">
+        {% if enquiry.subject %}<dt>Subject</dt><dd>{{ enquiry.subject }}</dd>{% endif %}
+        {% if enquiry.service_label or enquiry.service %}<dt>Service</dt><dd>{{ enquiry.service_label|default:enquiry.service }}</dd>{% endif %}
+        {% if enquiry.product %}<dt>Product</dt><dd><a href="{% url 'dashboard:product_edit' enquiry.product_id %}">{{ enquiry.product.name }}</a></dd>{% endif %}
+        {% if enquiry.vehicle_make %}<dt>Vehicle</dt><dd>{{ enquiry.vehicle_year }} {{ enquiry.vehicle_make }} {{ enquiry.vehicle_model }} {{ enquiry.vehicle_variant }}</dd>{% endif %}
+        {% if enquiry.requested_modifications %}<dt>Modifications</dt><dd>{{ enquiry.requested_modifications|linebreaksbr }}</dd>{% endif %}
+        {% if enquiry.style_preferences %}<dt>Style</dt><dd>{{ enquiry.style_preferences|linebreaksbr }}</dd>{% endif %}
+        {% if enquiry.budget %}<dt>Budget</dt><dd>{{ enquiry.budget }}</dd>{% endif %}
+        {% if enquiry.preferred_date %}<dt>Preferred date</dt><dd>{{ enquiry.preferred_date|date:"D j M Y" }}</dd>{% endif %}
+        {% if enquiry.source_page %}<dt>Sent from</dt><dd class="small">{{ enquiry.source_page }}</dd>{% endif %}
+      </dl>
+      {% if enquiry.message %}<h3>Message</h3><p>{{ enquiry.message|linebreaksbr }}</p>{% endif %}
+      {% if enquiry.attachments.all %}<h3>Photos</h3>
+        <div class="dimg-grid">{% for a in enquiry.attachments.all %}<a class="dimg-card" href="{% url 'dashboard:enquiry_attachment' a.pk %}" target="_blank" rel="noopener"><img src="{% url 'dashboard:enquiry_attachment' a.pk %}" alt="{{ a.get_kind_display }} from {{ enquiry.name }}" loading="lazy"><div class="body cap">{{ a.get_kind_display }}</div></a>{% endfor %}</div>
+      {% endif %}
+    </div>
+    <div class="dcard"><h2>Manage</h2>
+      <form method="post">
+        {% csrf_token %}
+        <fieldset {% if not can_edit %}disabled{% endif %} style="border:0;padding:0;margin:0">
+        {% include "dashboard/_form.html" %}
+        <div class="dfield dfield-check" style="margin-top:10px"><label><input type="checkbox" name="notify" value="1"> <span>When moving to “Scheduled”, email the customer the appointment time</span></label></div>
+        {% if can_edit %}<div class="dactions"><button class="dbtn" type="submit">Save</button></div>{% endif %}
+        </fieldset>
+      </form>
+    </div>
+  </div>
+  <div>
+    <div class="dcard"><h2>Contact</h2>
+      <dl class="dkv"><dt>Email</dt><dd><a href="mailto:{{ enquiry.email }}">{{ enquiry.email }}</a></dd>
+        {% if enquiry.phone %}<dt>Phone</dt><dd><a href="tel:{{ enquiry.phone }}">{{ enquiry.phone }}</a></dd>{% endif %}
+        {% if enquiry.preferred_contact %}<dt>Prefers</dt><dd>{{ enquiry.preferred_contact }}</dd>{% endif %}
+        <dt>Account</dt><dd>{% if enquiry.user_id %}<a href="{% url 'dashboard:customer' enquiry.user_id %}">View customer</a>{% else %}Guest{% endif %}</dd>
+        <dt>OK to contact</dt><dd>{{ enquiry.consent_to_contact|yesno:"Yes,No" }}</dd></dl>
+    </div>
+    <div class="dcard"><h2>Quotes</h2>
+      {% for q in enquiry.quotes.all %}<p class="small"><a href="{% url 'dashboard:quote' q.pk %}">{{ q.number }}</a> · {{ q.get_status_display }} · ${{ q.total }}</p>{% empty %}<p class="dmuted small">No quotes yet.</p>{% endfor %}
+    </div>
+    <div class="dcard"><h2>Emails</h2>
+      {% for m in email_log %}<p class="small">{{ m.subject }}<br><span class="dmuted">{{ m.created_at|date:"j M, g:i a" }} · {{ m.get_status_display }}</span></p>{% empty %}<p class="dmuted small">None recorded.</p>{% endfor %}
+      <p class="dhelp">“Accepted by email provider” means our mail server took the message. It doesn't confirm the customer received it.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

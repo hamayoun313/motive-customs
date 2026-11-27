@@ -1,0 +1,12 @@
+{% autoescape off %}Hi {{ enquiry.name }},
+
+Your appointment with {{ business.business_name }} is booked{% if enquiry.scheduled_for %} for {{ enquiry.scheduled_for|date:"l j F Y, g:i a" }}{% endif %}.
+{% if enquiry.vehicle_display %}
+Vehicle: {{ enquiry.vehicle_display }}{% endif %}{% if business.address_display %}
+Address: {{ business.address_display }}{% endif %}
+
+Need to change the time? Reply to this email{% if business.phone %} or call {{ business.phone }}{% endif %}.
+
+Reference: {{ enquiry.reference }}
+
+{{ business.business_name }}{% endautoescape %}

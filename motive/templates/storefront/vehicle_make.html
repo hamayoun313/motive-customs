@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}{{ make.name }} Parts & Accessories | {{ business.business_name }}{% endblock %}
+{% block meta_description %}Body kits, lighting and styling parts for {{ make.name }} models, supplied and installed by Motive Customs.{% endblock %}
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="{% url 'storefront:vehicles' %}">Vehicles</a><span class="sep">/</span><span aria-current="page">{{ make.name }}</span></nav>
+    <h1>{{ make.name }}</h1>
+    <p>Choose your model to see parts listed for it.</p>
+  </div>
+</section>
+<section class="section-tight section-black">
+  <div class="container">
+    <div class="make-grid">
+      {% for m in models %}<a class="make-tile" href="{% url 'storefront:vehicle_products' make.slug m.slug %}"><span>{{ m.name }}</span></a>
+      {% empty %}<div class="empty-state"><h3>No {{ make.name }} models listed yet.</h3><p>We can still source parts for your car.</p><a class="btn btn-primary" href="{% url 'storefront:customise' %}?make={{ make.name|urlencode }}">Customise My Car</a></div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

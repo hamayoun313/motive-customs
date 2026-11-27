@@ -1,0 +1,18 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Sign In | {{ business.business_name }}{% endblock %}
+{% block panel %}
+<div class="eyebrow">My Account</div>
+<h1 class="h-sub">Sign in</h1>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if form.non_field_errors %}<div class="form-error show" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="form-grid one">
+    {% include "storefront/partials/field.html" with field=form.email full=True %}
+    {% include "storefront/partials/field.html" with field=form.password full=True %}
+  </div>
+  <div class="form-submit"><button class="btn btn-primary btn-block" data-loading-text="Signing in…">Sign In</button></div>
+</form>
+<p class="form-note"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+<p class="form-note">New here? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a> — or just check out as a guest.</p>
+{% endblock %}

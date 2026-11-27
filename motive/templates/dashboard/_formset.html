@@ -1,0 +1,22 @@
+{# Renders an inline formset as rows. Params: fs, title, add_label #}
+<div class="dformset" data-formset data-prefix="{{ fs.prefix }}">
+  {{ fs.management_form }}
+  {% for e in fs.non_form_errors %}<div class="derr">{{ e }}</div>{% endfor %}
+  <div class="dformset-rows" data-formset-rows>
+    {% for f in fs %}
+    <div class="dformset-row{% if f.errors %} has-error{% endif %}">
+      {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+      {% if f.non_field_errors %}<div class="derr wide">{% for e in f.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+      {% for field in f.visible_fields %}{% if field.name != "DELETE" %}{% include "dashboard/_field.html" %}{% endif %}{% endfor %}
+      {% if f.instance.pk and fs.can_delete %}<label class="ddelete">{{ f.DELETE }} Remove</label>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <template data-formset-template>
+    <div class="dformset-row">
+      {% for hidden in fs.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+      {% for field in fs.empty_form.visible_fields %}{% if field.name != "DELETE" %}{% include "dashboard/_field.html" %}{% endif %}{% endfor %}
+    </div>
+  </template>
+  <button type="button" class="dbtn dbtn-ghost dbtn-sm" data-formset-add>+ {{ add_label|default:"Add row" }}</button>
+</div>

@@ -1,0 +1,15 @@
+{% if products %}
+<div class="grid grid-3 product-grid">
+  {% for product in products %}{% include "storefront/partials/product_card.html" %}{% endfor %}
+</div>
+{% include "storefront/partials/pagination.html" %}
+{% else %}
+<div class="empty-state">
+  <h3>No products match{% if q %} “{{ q }}”{% endif %}{% if vehicle.active %} for {{ vehicle.label }}{% endif %}.</h3>
+  <p>Try removing a filter{% if vehicle.active %}, or ask us — many parts can be sourced to suit your exact vehicle{% endif %}.</p>
+  <div class="empty-actions">
+    <a class="btn btn-outline" href="{% url 'storefront:shop' %}">Clear filters</a>
+    <a class="btn btn-primary" href="{% url 'storefront:quote' %}{% if vehicle.active %}?product={{ vehicle.label|urlencode }}{% endif %}">Request A Part</a>
+  </div>
+</div>
+{% endif %}

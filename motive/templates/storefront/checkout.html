@@ -1,0 +1,122 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}Checkout | {{ business.business_name }}{% endblock %}
+{% block body_class %}checkout-page{% endblock %}
+{% block content %}
+<section class="section-tight section-black checkout-section">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'storefront:cart' %}">Cart</a><span class="sep">/</span><span aria-current="page">Checkout</span></nav>
+    <h1 class="checkout-title">Checkout</h1>
+    {% if not payments_ready %}
+    <div class="notice notice-warn">{% icon "alert" %}<span>Online card payment is not switched on for this site yet. You can review your order, but payment can't be completed until the business activates it.</span></div>
+    {% endif %}
+    <form method="post" class="checkout-layout" id="checkout-form" data-checkout data-quote-url="{% url 'storefront:checkout_quote' %}" novalidate>
+      {% csrf_token %}
+      <div class="checkout-main">
+        {% if form.non_field_errors %}<div class="form-error show">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        {% if form.errors and not form.non_field_errors %}<div class="form-error show">Please check the highlighted fields.</div>{% endif %}
+
+        <fieldset class="checkout-block">
+          <legend>Contact</legend>
+          {% if not user.is_authenticated %}<p class="fine-print">Checking out as a guest. <a href="{% url 'accounts:login' %}?next={% url 'storefront:checkout' %}">Sign in</a> for faster checkout.</p>{% endif %}
+          <div class="form-grid">
+            {% include "storefront/partials/field.html" with field=form.email %}
+            {% include "storefront/partials/field.html" with field=form.phone %}
+            {% include "storefront/partials/field.html" with field=form.first_name %}
+            {% include "storefront/partials/field.html" with field=form.last_name %}
+          </div>
+          <label class="check">{{ form.marketing_consent }} <span>{{ form.marketing_consent.label }}</span></label>
+        </fieldset>
+
+        <fieldset class="checkout-block">
+          <legend>Delivery method</legend>
+          <div class="ship-options" data-ship-options>
+            {% for o in totals.shipping_options %}
+            <label class="ship-option">
+              <input type="radio" name="shipping_method_id" value="{{ o.id }}" data-needs-address="{{ o.method.needs_address|yesno:'1,0' }}" {% if selected and selected.id == o.id %}checked{% endif %}>
+              <span class="ship-option-body">
+                <span class="ship-option-name">{{ o.method.name }}</span>
+                {% if o.method.description %}<span class="ship-option-desc">{{ o.method.description }}</span>{% endif %}
+                {% if o.method.estimated_days %}<span class="ship-option-desc">{{ o.method.estimated_days }}</span>{% endif %}
+                {% if o.note %}<span class="ship-option-desc">{{ o.note }}</span>{% endif %}
+              </span>
+              <span class="ship-option-cost">{% if o.cost %}{{ o.cost|money2 }}{% else %}Free{% endif %}</span>
+            </label>
+            {% empty %}
+            <p class="notice notice-warn">No delivery method is available for this cart{% if form.shipping_state.value %} and address{% endif %}. Please <a href="{% url 'storefront:quote' %}">request a freight quote</a> or contact us.</p>
+            {% endfor %}
+          </div>
+          {% for e in form.shipping_method_id.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+        </fieldset>
+
+        <fieldset class="checkout-block" data-address-block {% if not needs_address %}hidden{% endif %}>
+          <legend>Delivery address</legend>
+          <div class="form-grid">
+            {% include "storefront/partials/field.html" with field=form.shipping_name full=True %}
+            {% include "storefront/partials/field.html" with field=form.shipping_company full=True %}
+            {% include "storefront/partials/field.html" with field=form.shipping_line1 full=True %}
+            {% include "storefront/partials/field.html" with field=form.shipping_line2 full=True %}
+            {% include "storefront/partials/field.html" with field=form.shipping_suburb %}
+            {% include "storefront/partials/field.html" with field=form.shipping_state %}
+            {% include "storefront/partials/field.html" with field=form.shipping_postcode %}
+          </div>
+          <p class="fine-print">We deliver within Australia only.</p>
+        </fieldset>
+
+        <fieldset class="checkout-block">
+          <legend>Billing address</legend>
+          <label class="check">{{ form.billing_same }} <span>{{ form.billing_same.label }}</span></label>
+          <div class="form-grid" data-billing-fields>
+            {% include "storefront/partials/field.html" with field=form.billing_line1 full=True %}
+            {% include "storefront/partials/field.html" with field=form.billing_line2 full=True %}
+            {% include "storefront/partials/field.html" with field=form.billing_suburb %}
+            {% include "storefront/partials/field.html" with field=form.billing_state %}
+            {% include "storefront/partials/field.html" with field=form.billing_postcode %}
+          </div>
+        </fieldset>
+
+        <fieldset class="checkout-block">
+          <legend>Vehicle &amp; notes</legend>
+          {% if needs_vehicle %}<p class="notice">{% icon "alert" %}<span>One or more items need fitment confirmed for your vehicle. Please enter your vehicle details — we'll confirm before fulfilment.</span></p>{% endif %}
+          <div class="form-grid">
+            {% include "storefront/partials/field.html" with field=form.vehicle_details full=True %}
+            {% if needs_install %}
+            {% include "storefront/partials/field.html" with field=form.installation_request full=True %}
+            {% include "storefront/partials/field.html" with field=form.preferred_install_date %}
+            {% endif %}
+            {% include "storefront/partials/field.html" with field=form.customer_note full=True %}
+          </div>
+          {% if needs_install %}<p class="fine-print">A preferred fitting date is a request only. We'll contact you to confirm the booking.</p>{% endif %}
+        </fieldset>
+
+        <fieldset class="checkout-block">
+          <label class="check{% if form.accept_terms.errors %} has-error{% endif %}">{{ form.accept_terms }} <span>I agree to the {% if terms_page %}<a href="{{ terms_page.get_absolute_url }}" target="_blank">terms and conditions</a>{% else %}terms and conditions{% endif %}{% if terms_page.is_draft_policy %} (draft){% endif %}.</span></label>
+          {% for e in form.accept_terms.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+          <button type="submit" class="btn btn-primary btn-block btn-lg" data-loading-text="Redirecting to secure payment…" {% if not totals.shipping_options %}disabled{% endif %}>Continue To Secure Payment</button>
+          <p class="fine-print center">{% icon "lock" %} You'll pay on Stripe's secure page. We never see or store your card details.</p>
+        </fieldset>
+      </div>
+
+      <aside class="order-summary checkout-summary">
+        <h2>Your order</h2>
+        <ul class="summary-lines">
+          {% for l in totals.lines %}
+          <li><span class="summary-thumb">{% if l.product.primary_image %}<img src="{{ l.product.primary_image.asset.thumb_url }}" alt="">{% endif %}<span class="summary-qty">{{ l.quantity }}</span></span>
+            <span class="summary-name">{{ l.product.name }}{% if l.product.has_options %}<small>{{ l.variant.name }}</small>{% endif %}</span>
+            <span>{{ l.subtotal|money2 }}</span></li>
+          {% endfor %}
+        </ul>
+        <dl class="totals" data-totals>
+          <div><dt>Subtotal</dt><dd data-t="subtotal">{{ totals.subtotal|money2 }}</dd></div>
+          <div class="discount" {% if not totals.discount_total %}hidden{% endif %}><dt>Discount{% if totals.discount %} ({{ totals.discount.code }}){% endif %}</dt><dd data-t="discount">−{{ totals.discount_total|money2 }}</dd></div>
+          <div><dt>Delivery</dt><dd data-t="shipping">{% if selected %}{% if totals.shipping_total %}{{ totals.shipping_total|money2 }}{% else %}Free{% endif %}{% else %}—{% endif %}</dd></div>
+          <div class="grand"><dt>Total</dt><dd><span data-t="total">{{ totals.total|money2 }}</span> <small>AUD</small></dd></div>
+          {% if business.gst_registered %}<div class="tax"><dt>Includes GST</dt><dd data-t="tax">{{ totals.tax_total|money2 }}</dd></div>{% endif %}
+        </dl>
+        {% if totals.discount_error %}<p class="field-error">{{ totals.discount_error }}</p>{% endif %}
+        <p class="fine-print">Final amount is confirmed by our server before payment. Stock is held for 30 minutes while you pay.</p>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block footer_top %}{% endblock %}

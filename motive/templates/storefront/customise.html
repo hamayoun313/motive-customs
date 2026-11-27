@@ -1,0 +1,106 @@
+{% extends "base.html" %}{% load static store %}
+{% block title %}Customise My Car | {{ business.business_name }}{% endblock %}
+{% block meta_description %}Pick your car, choose your upgrades and tell us the look you're after. We'll come back with a fitted, itemised quote in AUD.{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Customise My Car</span></nav>
+    <h1>Customise your car, any make, any model.</h1>
+    <p>Pick your car, choose your upgrades and tell us the look you're after. We'll come back with a fitted, itemised quote in AUD.</p>
+  </div>
+</section>
+
+<section class="section section-black cz-section">
+  <div class="container">
+    <div class="cz-layout">
+      <div class="form-panel cz-panel">
+        <ol class="cz-progress" aria-label="Steps">
+          <li class="active" data-step-dot="1"><span>1</span><em>Your Car</em></li>
+          <li data-step-dot="2"><span>2</span><em>Upgrades</em></li>
+          <li data-step-dot="3"><span>3</span><em>Style</em></li>
+          <li data-step-dot="4"><span>4</span><em>Your Details</em></li>
+        </ol>
+
+        <form id="cz-form" method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="hidden" name="Upgrades" id="cz-upgrades">
+
+          <fieldset class="cz-step active" data-step="1">
+            <legend class="cz-step-title">Which car are we building?</legend>
+            <p class="cz-step-sub">Ambient lighting and body kits are available for every make and model, so if yours isn't listed, choose Other.</p>
+            <div class="form-grid">
+              <div class="form-group"><label for="cz-make">Make *</label>
+                <select id="cz-make" name="Make" required><option value="">Select make</option>{% for m in makes %}<option value="{{ m.name }}">{{ m.name }}</option>{% endfor %}<option value="Other">Other</option></select></div>
+              <div class="form-group"><label for="cz-model">Model *</label><input type="text" id="cz-model" name="Model" required maxlength="80" placeholder="e.g. Ranger Raptor, C300, Hilux"></div>
+              <div class="form-group"><label for="cz-year">Year</label><input type="text" id="cz-year" name="Year" inputmode="numeric" maxlength="4" placeholder="e.g. 2021"></div>
+              <div class="form-group"><label for="cz-variant">Variant / Trim</label><input type="text" id="cz-variant" name="Variant" maxlength="80" placeholder="e.g. AMG Line, Wildtrak, SR5"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="cz-step" data-step="2">
+            <legend class="cz-step-title">What would you like done?</legend>
+            <p class="cz-step-sub">Select as many as you like. Every upgrade is supplied and installed by our team.</p>
+            {% for group, tiles in cz_groups %}
+            <div class="cz-group"><div class="cz-group-title">{{ group }}</div><div class="cz-tiles">
+              {% for key, name, sub in tiles %}
+              <label class="cz-tile"><input type="checkbox" data-upgrade="{{ name }}" data-key="{{ key }}"><span class="cz-tile-box"><span class="cz-tile-check">{% icon "check" %}</span><span class="cz-tile-name">{{ name }}</span><span class="cz-tile-sub">{{ sub }}</span></span></label>
+              {% endfor %}
+            </div></div>
+            {% endfor %}
+          </fieldset>
+
+          <fieldset class="cz-step" data-step="3">
+            <legend class="cz-step-title">Set the style.</legend>
+            <p class="cz-step-sub">Not sure yet? Leave these blank and we'll suggest what suits your car.</p>
+            {% for group, field, options in cz_chips %}
+            <div class="form-group full"><label>{{ group }}</label>
+              <div class="cz-chips" data-chip-group="{{ field }}">{% for o in options %}<label class="cz-chip"><input type="radio" name="{{ field }}" value="{{ o }}"><span>{{ o }}</span></label>{% endfor %}</div>
+            </div>
+            {% endfor %}
+            <div class="form-group full"><label for="cz-notes">Describe the look you're after</label><textarea id="cz-notes" name="Notes" maxlength="5000" placeholder="e.g. Purple ambient lighting in the doors and footwells, gloss black lip and diffuser, keep it subtle..."></textarea></div>
+            <div class="form-group full"><label for="cz-photos">Photos of your car (optional, up to 6)</label><input type="file" id="cz-photos" name="photos" multiple accept="image/jpeg,image/png,image/webp"></div>
+          </fieldset>
+
+          <fieldset class="cz-step" data-step="4">
+            <legend class="cz-step-title">Where should we send your quote?</legend>
+            <p class="cz-step-sub">We'll reply with an itemised quote in AUD, including parts and installation.</p>
+            <div class="form-grid">
+              <div class="form-group"><label for="cz-name">Full Name *</label><input type="text" id="cz-name" name="name" required autocomplete="name" maxlength="120" value="{% if user.is_authenticated %}{{ user.full_name }}{% endif %}"></div>
+              <div class="form-group"><label for="cz-email">Email *</label><input type="email" id="cz-email" name="email" required autocomplete="email" placeholder="you@email.com" value="{% if user.is_authenticated %}{{ user.email }}{% endif %}"></div>
+              <div class="form-group"><label for="cz-phone">Phone</label><input type="tel" id="cz-phone" name="phone" autocomplete="tel" placeholder="04XX XXX XXX"></div>
+              <div class="form-group"><label for="cz-contact">Best way to reach you</label><select id="cz-contact" name="Preferred Contact"><option>Phone call</option><option>Text message</option><option>Email</option></select></div>
+            </div>
+          </fieldset>
+
+          <p class="cz-hint" id="cz-hint" role="alert"></p>
+          <div class="cz-nav">
+            <button type="button" class="btn btn-outline" id="cz-back">Back</button>
+            <button type="button" class="btn btn-primary" id="cz-next">Next Step</button>
+            <button type="submit" class="btn btn-primary" id="cz-submit">Send My Build</button>
+          </div>
+          <p class="form-note">By submitting, you agree to be contacted by Motive Customs about your request. See our <a href="{% url 'storefront:privacy' %}">privacy policy</a>.</p>
+        </form>
+      </div>
+
+      <aside class="cz-summary" aria-live="polite">
+        <div class="cz-summary-inner">
+          <div class="eyebrow">Your Build</div>
+          <div class="cz-sum-car" id="cz-sum-car">Choose your car</div>
+          <div class="cz-sum-label">Upgrades</div>
+          <ul class="cz-sum-list" id="cz-sum-list"><li class="empty">None selected yet</li></ul>
+          <div class="cz-sum-label">Style</div>
+          <ul class="cz-sum-list" id="cz-sum-style"><li class="empty">We'll suggest a style</li></ul>
+          <ul class="cz-sum-points">
+            <li>{% icon "check" %} Any make or model</li>
+            <li>{% icon "check" %} Supplied &amp; installed in-house</li>
+            <li>{% icon "check" %} Itemised AUD quote, no obligation</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block footer_top %}{% endblock %}
+{% block scripts %}<script src="{% static 'js/customise.js' %}" defer></script>{% endblock %}

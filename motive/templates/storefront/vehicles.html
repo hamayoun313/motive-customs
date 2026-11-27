@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}Shop By Vehicle | {{ business.business_name }}{% endblock %}
+{% block meta_description %}Choose your manufacturer, model and year to see body kits, lighting and exhaust parts listed for your vehicle.{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Vehicles</span></nav>
+    <div class="eyebrow">Vehicle Fitment</div>
+    <h1>Find parts for your vehicle.</h1>
+    <p>Select your manufacturer, model and year. We show parts listed for your vehicle and tell you clearly when fitment still needs our confirmation.</p>
+    {% include "storefront/partials/vehicle_selector.html" with suffix="-page" %}
+  </div>
+</section>
+<section class="section-tight section-black">
+  <div class="container">
+    <div class="section-head"><div><div class="eyebrow">Manufacturers</div><h2>Browse by make</h2></div></div>
+    <div class="make-grid">
+      {% for m in makes %}<a class="make-tile" href="{% url 'storefront:vehicle_make' m.slug %}"><span>{{ m.name }}</span><small>{{ m.models.all|length }} model{{ m.models.all|length|pluralize }}</small></a>
+      {% empty %}<div class="empty-state"><p>No vehicles have been added yet.</p></div>{% endfor %}
+    </div>
+    <p class="fine-print">Don't see your vehicle? Ambient lighting, body kits and many styling parts can be sourced for any make and model — <a href="{% url 'storefront:customise' %}">customise your car</a>.</p>
+  </div>
+</section>
+{% endblock %}

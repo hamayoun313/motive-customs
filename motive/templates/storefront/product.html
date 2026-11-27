@@ -1,0 +1,161 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}{{ product.seo_title|default:product.name }} | {{ business.business_name }}{% endblock %}
+{% block meta_description %}{{ product.seo_description|default:product.short_description|truncatechars:160 }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ product.name }}{% endblock %}
+{% block og_description %}{{ product.short_description|truncatechars:200 }}{% endblock %}
+{% block og_image %}{% if product.primary_image %}{% if product.primary_image.url|slice:":1" == "/" %}{{ SITE_URL }}{% endif %}{{ product.primary_image.url }}{% endif %}{% endblock %}
+{% block robots %}{% if preview %}<meta name="robots" content="noindex, nofollow">{% endif %}{% endblock %}
+{% block structured_data %}{{ block.super }}{% product_jsonld product %}{% endblock %}
+{% block content %}
+{% if preview %}<div class="preview-banner">Preview — this product is {{ product.get_status_display|lower }} and not visible to customers.</div>{% endif %}
+<section class="pdp">
+  <div class="container">
+    {% breadcrumbs crumbs %}
+    <div class="pdp-grid">
+      <div class="pdp-gallery" data-gallery>
+        <div class="pdp-main{% if product.primary_image.fit == 'contain' %} is-contain{% endif %}" data-zoom>
+          {% with img=product.primary_image %}
+          {% if img %}<img src="{{ img.url }}" alt="{{ img.alt }}" data-gallery-main data-full="{{ img.asset.original_url }}"{% if img.position %} style="object-position:{{ img.position }}"{% endif %} fetchpriority="high">
+          {% else %}<div class="pdp-noimg">{% icon "car" %}</div>{% endif %}
+          {% endwith %}
+          <button class="pdp-zoom-btn" type="button" data-zoom-open aria-label="Enlarge image">{% icon "zoom" %}</button>
+        </div>
+        {% if product.images.all|length > 1 or product.videos.all %}
+        <div class="pdp-thumbs" role="list">
+          {% for img in product.images.all %}
+          <button type="button" class="pdp-thumb{% if forloop.first %} active{% endif %}" data-gallery-thumb data-src="{{ img.url }}" data-full="{{ img.asset.original_url }}" data-alt="{{ img.alt }}" data-fit="{{ img.fit }}" aria-label="Show image {{ forloop.counter }}" role="listitem"><img src="{{ img.asset.thumb_url }}" alt="" loading="lazy"></button>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% for v in product.videos.all %}
+        <div class="pdp-video">{% if v.embed_url %}<iframe src="{{ v.embed_url }}" title="{{ v.title|default:product.name }}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>{% else %}<video src="{{ v.url }}" controls preload="none"></video>{% endif %}</div>
+        {% endfor %}
+      </div>
+
+      <div class="pdp-info">
+        <div class="product-cat">{{ product.category.name|default:"" }}{% if product.brand %} · {{ product.brand.name }}{% endif %}</div>
+        <h1 class="pdp-title">{{ product.name }}</h1>
+        <div class="pdp-price-row">
+          <div class="pdp-price" data-price>
+            {% if product.current_price is None or product.purchase_type == "quote_only" %}Price on request
+            {% elif product.on_sale %}<s class="price-was">{{ product.price|money2 }}</s> <span class="price-now">{{ product.sale_price|money2 }}</span>
+            {% else %}{{ product.current_price|money2 }}{% endif %}
+          </div>
+          {% availability_badge product %}
+        </div>
+        {% if product.current_price is not None and product.purchase_type != "quote_only" %}<p class="tax-note">AUD{% if business.gst_registered %}{% if business.prices_include_gst %}, incl. GST{% else %}, excl. GST{% endif %}{% endif %} · SKU {{ product.sku }}</p>{% endif %}
+        {% if product.short_description %}<p class="pdp-lede">{{ product.short_description }}</p>{% endif %}
+        {% if purchase_note %}<div class="notice notice-info">{% icon "tool" %}<span>{{ purchase_note }}{% if product.lead_time %} {{ product.lead_time }}.{% endif %}</span></div>{% endif %}
+
+        <div class="fitment-box" id="fitment">
+          <h2 class="fitment-title">{% icon "car" %} Vehicle compatibility</h2>
+          {% if product.fits_any_vehicle %}
+            <p class="fit-ok">{% icon "check" %} Supplied and fitted to suit any make and model. Tell us your vehicle at checkout.</p>
+          {% else %}
+            {% if fit_result == "verified" %}<p class="fit-ok">{% icon "check" %} Confirmed fit for your {{ vehicle.label }}.</p>
+            {% elif fit_result == "unconfirmed" %}<p class="fit-warn">{% icon "alert" %} Listed for your {{ vehicle.label }} — our team will confirm fitment with you before fulfilment.</p>
+            {% elif fit_result == "no_match" %}<p class="fit-bad">{% icon "x" %} Not listed for your {{ vehicle.label }}. <a href="{% url 'storefront:quote' %}?product={{ product.name|urlencode }}">Ask us about fitment</a>.</p>{% endif %}
+            {% if product.fitments.all %}
+            <ul class="fit-list">{% for f in product.fitments.all %}<li><span>{{ f }}{% if f.notes %} — {{ f.notes }}{% endif %}</span>{% if f.status == "verified" %}<span class="stock-pill stock-ok">Verified</span>{% else %}<span class="stock-pill stock-warn">Confirm before purchase</span>{% endif %}</li>{% endfor %}</ul>
+            {% else %}<p class="fit-warn">{% icon "alert" %} Fitment hasn't been listed for this part yet. Tell us your vehicle and we'll confirm before fulfilment.</p>{% endif %}
+            {% if product.requires_fitment_confirmation %}<p class="fit-note">Compatibility for this item must be confirmed by Motive Customs before purchase is fulfilled. If it doesn't suit your vehicle, we'll contact you and refund in full.</p>{% endif %}
+            <details class="fit-check"{% if not vehicle.active %} open{% endif %}><summary>Check my vehicle</summary>
+              {% include "storefront/partials/vehicle_selector.html" with action=request.path compact=True button="Check Fit" suffix="-pdp" %}
+            </details>
+          {% endif %}
+        </div>
+
+        {% if product.is_purchasable_online %}
+        <form class="buy-box" method="post" action="{% url 'storefront:cart_add' %}" data-add-to-cart>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          {% if product.has_options %}
+          <fieldset class="opt-group"><legend class="pm-section-label">Option</legend>
+            <div class="pm-variants">
+              {% for v in product.active_variants %}
+              <label class="opt-chip"><input type="radio" name="variant" value="{{ v.pk }}" data-price="{{ v.unit_price }}" data-regular="{{ v.regular_price }}" {% if forloop.first %}checked{% endif %}><span>{{ v.name|default:v.sku }}{% if v.unit_price != product.current_price %} · {{ v.unit_price|money }}{% endif %}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          {% else %}<input type="hidden" name="variant" value="{{ product.default_variant.pk }}">{% endif %}
+          {% if product.requires_fitment_confirmation or product.fits_any_vehicle %}
+          <div class="form-group"><label for="vehicle_note">Your vehicle (make, model, year)</label>
+            <input id="vehicle_note" name="vehicle_note" maxlength="160" value="{% if vehicle.active %}{{ vehicle.label }}{% endif %}" placeholder="e.g. 2019 Mercedes-Benz C300 W205 AMG Line"></div>
+          {% endif %}
+          <div class="pm-qty-row">
+            <div class="pm-qty" data-qty>
+              <button type="button" data-qty-dec aria-label="Decrease quantity">−</button>
+              <label class="sr-only" for="qty">Quantity</label>
+              <input id="qty" type="number" name="quantity" value="1" min="1" max="50" inputmode="numeric">
+              <button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+            </div>
+            <button class="btn btn-primary btn-grow" type="submit" {% if product.availability == "out_of_stock" %}disabled{% endif %}>{% if product.availability == "out_of_stock" %}Out Of Stock{% else %}Add To Cart{% endif %}</button>
+          </div>
+          <div class="buy-secondary">
+            <button type="button" class="link-btn" data-wishlist="{{ product.pk }}" aria-pressed="{{ in_wishlist|yesno:'true,false' }}">{% icon "heart" %} {% if in_wishlist %}Saved{% else %}Save{% endif %}</button>
+            <a class="link-btn" href="{% url 'storefront:quote' %}?product={{ product.name|urlencode }}">Request installation / quote</a>
+          </div>
+        </form>
+        {% else %}
+        <div class="buy-box">
+          <p>{% if product.purchase_type == "quote_only" or product.current_price is None %}Pricing depends on your exact vehicle and options. Send us your details for an itemised quote in AUD.{% else %}This product isn't available to buy online right now.{% endif %}</p>
+          <a class="btn btn-primary btn-block" href="{% url 'storefront:quote' %}?product={{ product.name|urlencode }}">Request A Quote</a>
+          <button type="button" class="link-btn" data-wishlist="{{ product.pk }}" aria-pressed="{{ in_wishlist|yesno:'true,false' }}">{% icon "heart" %} {% if in_wishlist %}Saved{% else %}Save{% endif %}</button>
+        </div>
+        {% endif %}
+        {% if product.is_oversized %}<div class="notice notice-info">{% icon "truck" %}<span>Large item — freight is quoted manually. <a href="{% url 'storefront:quote' %}?service=freight&amp;product={{ product.name|urlencode }}">Request a freight quote</a> or choose pickup.</span></div>{% endif %}
+      </div>
+    </div>
+
+    <div class="pdp-details">
+      <div class="pdp-tabs" role="tablist">
+        <details open><summary>Description</summary><div class="prose">{{ product.description|rich }}</div></details>
+        {% if product.specs.all or product.material or product.finish or product.colour or product.weight_kg %}
+        <details open><summary>Specifications</summary>
+          <dl class="spec-list">
+            {% if product.material %}<div><dt>Material</dt><dd>{{ product.material }}</dd></div>{% endif %}
+            {% if product.finish %}<div><dt>Finish</dt><dd>{{ product.finish }}</dd></div>{% endif %}
+            {% if product.colour %}<div><dt>Colour</dt><dd>{{ product.colour }}</dd></div>{% endif %}
+            {% if product.weight_kg %}<div><dt>Weight</dt><dd>{{ product.weight_kg }} kg</dd></div>{% endif %}
+            {% if product.length_cm %}<div><dt>Dimensions</dt><dd>{{ product.length_cm }} × {{ product.width_cm|default:"–" }} × {{ product.height_cm|default:"–" }} cm</dd></div>{% endif %}
+            {% for s in product.specs.all %}<div><dt>{{ s.label }}</dt><dd>{{ s.value }}</dd></div>{% endfor %}
+          </dl>
+        </details>{% endif %}
+        {% if product.installation_info %}<details><summary>Installation</summary><div class="prose">{{ product.installation_info|rich }}</div></details>{% endif %}
+        {% if product.warranty_info %}<details><summary>Warranty</summary><div class="prose">{{ product.warranty_info|rich }}</div></details>{% endif %}
+        <details><summary>Shipping &amp; returns</summary><div class="prose">
+          {% if product.shipping_info %}{{ product.shipping_info|rich }}{% endif %}
+          <p>{% if shipping_page %}<a href="{{ shipping_page.get_absolute_url }}">Shipping information</a>{% endif %}{% if shipping_page and returns_page %} · {% endif %}{% if returns_page %}<a href="{{ returns_page.get_absolute_url }}">Returns &amp; refunds</a>{% endif %}</p>
+          <p>Your rights under the Australian Consumer Law are not affected.</p>
+        </div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if projects %}
+<section class="section-tight section-dark"><div class="container">
+  <div class="section-head"><div><div class="eyebrow">Seen On</div><h2>Builds featuring this part</h2></div></div>
+  <div class="grid grid-3">{% for project in projects %}{% include "storefront/partials/project_card.html" %}{% endfor %}</div>
+</div></section>
+{% endif %}
+{% if related %}
+<section class="section-tight section-black"><div class="container">
+  <div class="section-head"><div><div class="eyebrow">You May Also Like</div><h2>Related parts</h2></div></div>
+  <div class="grid grid-4 product-grid">{% for product in related %}{% include "storefront/partials/product_card.html" %}{% endfor %}</div>
+</div></section>
+{% endif %}
+{% if recent %}
+<section class="section-tight section-black"><div class="container">
+  <div class="section-head"><div><div class="eyebrow">Recently Viewed</div></div></div>
+  <div class="grid grid-4 product-grid">{% for product in recent %}{% include "storefront/partials/product_card.html" %}{% endfor %}</div>
+</div></section>
+{% endif %}
+
+<div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="icon-btn lightbox-close" data-lightbox-close aria-label="Close">{% icon "x" %}</button>
+  <img alt="" data-lightbox-img>
+</div>
+{% endblock %}
+{% block footer_top %}{% endblock %}

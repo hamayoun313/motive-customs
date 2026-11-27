@@ -1,0 +1,161 @@
+{% extends "dashboard/base.html" %}{% load store %}
+{% block title %}Order {{ order.number }}{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:orders' %}">Orders</a> / {{ order.number }}{% endblock %}
+{% block content %}
+<div class="dhead">
+  <div>
+    <h1>Order {{ order.number }}</h1>
+    <p>Placed {{ order.placed_at|date:"l j F Y, g:i a" }}{% if order.paid_at %} · Paid {{ order.paid_at|date:"j M Y, g:i a" }}{% endif %}</p>
+    <p><span class="status-pill status-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span> <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span></p>
+  </div>
+  <div class="dhead-actions">
+    <a class="dbtn dbtn-ghost" href="{% url 'dashboard:order_document' order.pk 'invoice' %}" target="_blank">Invoice</a>
+    <a class="dbtn dbtn-ghost" href="{% url 'dashboard:order_document' order.pk 'packing-slip' %}" target="_blank">Packing slip</a>
+    <button class="dbtn dbtn-ghost" type="button" data-copy="{{ SITE_URL }}{{ order.get_absolute_url }}">Copy customer link</button>
+  </div>
+</div>
+
+{% if not order.is_paid %}
+<div class="dnotice">This order is <strong>not paid</strong>. Don't dispatch goods or book work until payment shows as Paid (confirmed by Stripe). {% if order.payment_status == "expired" %}The checkout expired and any reserved stock was released.{% endif %}</div>
+{% endif %}
+
+<div class="dcols">
+  <div>
+    <div class="dcard">
+      <h2>Items</h2>
+      <div class="dtable-wrap"><table class="dtable">
+        <thead><tr><th>Item</th><th>SKU</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+        <tbody>
+        {% for i in order.items.all %}
+          <tr>
+            <td>{% if i.product_id %}<a class="rowlink" href="{% url 'dashboard:product_edit' i.product_id %}">{{ i.product_name }}</a>{% else %}{{ i.product_name }}{% endif %}
+              {% if i.variant_name %}<div class="dmuted small">{{ i.variant_name }}</div>{% endif %}
+              {% if i.vehicle_note %}<div class="small">Vehicle: {{ i.vehicle_note }}</div>{% endif %}
+              {% if i.fitment_confirmation_required %}<div class="warn small">Fitment not verified — confirm with the customer before dispatch/fitting.</div>{% endif %}
+              {% if i.quantity_restocked %}<div class="dmuted small">{{ i.quantity_restocked }} restocked</div>{% endif %}
+            </td>
+            <td class="mono">{{ i.sku }}</td>
+            <td class="num">{{ i.unit_price|money2 }}</td>
+            <td class="num">{{ i.quantity }}</td>
+            <td class="num">{{ i.line_total|money2 }}{% if i.discount_amount %}<div class="dmuted small">incl. −{{ i.discount_amount|money2 }}</div>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <dl class="dkv" style="margin-top:16px;max-width:360px;margin-left:auto">
+        <dt>Subtotal</dt><dd class="num">{{ order.subtotal|money2 }}</dd>
+        {% if order.discount_total %}<dt>Discount{% if order.discount_code %} ({{ order.discount_code }}){% endif %}</dt><dd class="num">−{{ order.discount_total|money2 }}</dd>{% endif %}
+        <dt>{{ order.shipping_method_name|default:"Delivery" }}</dt><dd class="num">{{ order.shipping_total|money2 }}</dd>
+        <dt><strong>Total</strong></dt><dd class="num"><strong>{{ order.total|money2 }}</strong></dd>
+        {% if order.gst_registered %}<dt>GST included</dt><dd class="num">{{ order.tax_total|money2 }}</dd>{% endif %}
+        {% if order.refunded_total %}<dt>Refunded</dt><dd class="num bad">−{{ order.refunded_total|money2 }}</dd><dt>Net</dt><dd class="num">{{ order.net_total|money2 }}</dd>{% endif %}
+      </dl>
+    </div>
+
+    {% if can_fulfil %}
+    <div class="dcard">
+      <h2>Update status</h2>
+      <form method="post" action="{% url 'dashboard:order_status' order.pk %}" class="dgrid">
+        {% csrf_token %}
+        <div class="dfield"><label for="st">New status</label>
+          <select id="st" name="status">{% for v, l in statuses %}<option value="{{ v }}"{% if v == order.status %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+        <div class="dfield"><label for="st-note">Note (optional)</label><input id="st-note" name="note" maxlength="500"></div>
+        <div class="dfield dfield-check wide"><label><input type="checkbox" name="notify" value="1" checked> <span>Email the customer about this change (where an email template exists)</span></label></div>
+        <div class="wide"><button class="dbtn" type="submit">Update status</button></div>
+      </form>
+    </div>
+
+    {% if order.fulfilment_method == "ship" %}
+    <div class="dcard">
+      <h2>Add shipment</h2>
+      <form method="post" action="{% url 'dashboard:order_shipment' order.pk %}">
+        {% csrf_token %}
+        <div class="dgrid">{% for field in shipment_form %}{% include "dashboard/_field.html" %}{% endfor %}</div>
+        <div class="dactions"><button class="dbtn" type="submit"{% if not order.is_paid %} disabled{% endif %}>Save shipment</button></div>
+      </form>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {% if can_refund %}
+    <div class="dcard">
+      <h2>Refund</h2>
+      {% if not stripe_ready %}<div class="dnotice">Stripe isn't configured, so refunds can't be issued from here.</div>{% endif %}
+      {% if refundable > 0 %}
+      <form method="post" action="{% url 'dashboard:order_refund' order.pk %}" data-confirm="Issue this refund through Stripe? This sends money back to the customer and can't be undone.">
+        {% csrf_token %}
+        <div class="dgrid">
+          <div class="dfield"><label for="rf-amt">Amount (AUD)</label><input id="rf-amt" name="amount" type="number" step="0.01" min="0.01" max="{{ refundable }}" value="{{ refundable }}" required><div class="dhelp">Up to {{ refundable|money2 }} remaining.</div></div>
+          <div class="dfield"><label for="rf-reason">Reason (recorded internally)</label><input id="rf-reason" name="reason" required maxlength="240"></div>
+          {% if restockable %}
+          <div class="dfield wide"><label>Return items to stock</label>
+            {% for i in restockable %}<div class="small" style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="number" name="restock_{{ i.pk }}" min="0" max="{{ i.quantity_deducted|add:0 }}" value="0" style="width:80px" aria-label="Restock quantity for {{ i.product_name }}"> {{ i.product_name }} {% if i.variant_name %}({{ i.variant_name }}){% endif %} — up to {{ i.quantity_deducted }}{% if i.quantity_restocked %} less {{ i.quantity_restocked }} already restocked{% endif %}</div>{% endfor %}
+            <div class="dhelp">Stock is only returned once Stripe confirms the refund.</div>
+          </div>
+          {% endif %}
+          <div class="dfield dfield-check wide"><label><input type="checkbox" name="confirm" value="yes" required> <span>I confirm this refund should be sent to the customer</span></label></div>
+        </div>
+        <div class="dactions"><button class="dbtn dbtn-danger" type="submit"{% if not stripe_ready %} disabled{% endif %}>Issue refund</button></div>
+      </form>
+      {% else %}<p class="dmuted">This order has been fully refunded.</p>{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="dcard">
+      <h2>Timeline</h2>
+      {% if can_fulfil %}
+      <form method="post" action="{% url 'dashboard:order_note' order.pk %}" style="margin-bottom:16px">
+        {% csrf_token %}
+        <div class="dfield"><label for="note">Add a note</label><textarea id="note" name="note" rows="2" maxlength="2000"></textarea></div>
+        <div class="dactions" style="margin-top:10px"><label class="small"><input type="checkbox" name="customer_visible" value="1"> Show to customer on their order page</label><button class="dbtn dbtn-ghost dbtn-sm" type="submit">Add note</button></div>
+      </form>
+      {% endif %}
+      <ul class="dtimeline">
+        {% for e in events %}
+        <li class="{% if e.customer_visible %}vis{% endif %}"><time>{{ e.created_at|date:"j M Y, g:i a" }} · {{ e.get_kind_display }}{% if e.actor %} · {{ e.actor.full_name }}{% endif %}{% if e.customer_visible %} · visible to customer{% endif %}</time>{{ e.message|linebreaksbr }}</li>
+        {% empty %}<li class="dmuted">No events yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div>
+    <div class="dcard">
+      <h2>Customer</h2>
+      <dl class="dkv">
+        <dt>Name</dt><dd>{% if order.user_id and "customers.view" in perms_codes %}<a href="{% url 'dashboard:customer' order.user_id %}">{{ order.customer_name }}</a>{% else %}{{ order.customer_name }}{% endif %}{% if not order.user_id %} <span class="dmuted small">(guest)</span>{% endif %}</dd>
+        <dt>Email</dt><dd><a href="mailto:{{ order.email }}">{{ order.email }}</a></dd>
+        {% if order.phone %}<dt>Phone</dt><dd><a href="tel:{{ order.phone|tel_href }}">{{ order.phone }}</a></dd>{% endif %}
+        {% if order.vehicle_details %}<dt>Vehicle</dt><dd>{{ order.vehicle_details }}</dd>{% endif %}
+        <dt>Marketing</dt><dd>{{ order.marketing_consent|yesno:"Opted in,No" }}</dd>
+      </dl>
+    </div>
+    <div class="dcard">
+      <h2>{{ order.get_fulfilment_method_display }}</h2>
+      {% if order.shipping_address_lines %}<address class="small" style="font-style:normal">{% for l in order.shipping_address_lines %}{{ l }}<br>{% endfor %}</address>{% endif %}
+      {% if order.shipping_method_name %}<p class="small dmuted">{{ order.shipping_method_name }}</p>{% endif %}
+      {% if order.installation_request %}<h3>Installation request</h3><p class="small">{{ order.installation_request|linebreaksbr }}</p>{% endif %}
+      {% if order.preferred_install_date %}<p class="small">Preferred date: {{ order.preferred_install_date|date:"D j M Y" }}</p>{% endif %}
+      {% for s in order.shipments.all %}
+        <h3>Shipment · {{ s.shipped_at|date:"j M Y" }}</h3>
+        <p class="small">{{ s.carrier }}{% if s.tracking_number %} · <span class="mono">{{ s.tracking_number }}</span>{% endif %}{% if s.tracking_url %} · <a href="{{ s.tracking_url }}" target="_blank" rel="noopener noreferrer">Track</a>{% endif %}{% if s.note %}<br>{{ s.note }}{% endif %}</p>
+      {% endfor %}
+    </div>
+    {% if order.billing_address_lines %}<div class="dcard"><h2>Billing address</h2><address class="small" style="font-style:normal">{% for l in order.billing_address_lines %}{{ l }}<br>{% endfor %}</address></div>{% endif %}
+    {% if order.customer_note %}<div class="dcard"><h2>Customer note</h2><p class="small">{{ order.customer_note|linebreaksbr }}</p></div>{% endif %}
+    {% if "payments.view" in perms_codes %}
+    <div class="dcard">
+      <h2>Payments</h2>
+      {% for p in order.payments.all %}
+        <p class="small"><span class="status-pill status-{{ p.status }}">{{ p.get_status_display }}</span> {{ p.amount|money2 }}{% if not p.livemode %} <span class="badge badge-warn">Test mode</span>{% endif %}<br>
+        <span class="dmuted">{{ p.created_at|date:"j M Y, g:i a" }}{% if p.payment_method_type %} · {{ p.payment_method_type }}{% endif %}</span>
+        {% if p.stripe_payment_intent_id %}<br><span class="mono dmuted">{{ p.stripe_payment_intent_id }}</span>{% endif %}
+        {% if p.failure_message %}<br><span class="bad">{{ p.failure_message }}</span>{% endif %}</p>
+      {% empty %}<p class="dmuted small">No payment attempts recorded.</p>{% endfor %}
+      {% for r in order.refunds.all %}
+        <p class="small">Refund <span class="status-pill status-{{ r.status }}">{{ r.get_status_display }}</span> {{ r.amount|money2 }} — {{ r.reason }}<br><span class="dmuted">{{ r.created_at|date:"j M Y" }}{% if r.created_by %} by {{ r.created_by.full_name }}{% endif %}</span></p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

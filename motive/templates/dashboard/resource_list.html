@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ res.label_plural }}{% endblock %}
+{% block crumbs %}{{ res.group }} / {{ res.label_plural }}{% endblock %}
+{% block content %}
+<div class="dhead">
+  <div><h1>{{ res.label_plural }}</h1>{% if res.note %}<p>{{ res.note }}</p>{% endif %}</div>
+  {% if res.can_create %}<div class="dhead-actions"><a class="dbtn" href="{% url 'dashboard:resource_new' res.key %}">+ Add {{ res.label|lower }}</a></div>{% endif %}
+</div>
+{% if res.search or filters %}
+<form class="dfilters" method="get">
+  {% if res.search %}<input type="search" name="q" value="{{ q }}" placeholder="Search" aria-label="Search {{ res.label_plural|lower }}">{% endif %}
+  {% for name, label, options in filters %}
+    <select name="{{ name }}" aria-label="{{ label|capfirst }}"><option value="">{{ label|capfirst }}: any</option>{% for v, l in options %}<option value="{{ v }}"{% for k, av in active_filters.items %}{% if k == name and av == v %} selected{% endif %}{% endfor %}>{{ l }}</option>{% endfor %}</select>
+  {% endfor %}
+  <button class="dbtn dbtn-ghost dbtn-sm" type="submit">Filter</button>
+  {% if request.GET %}<a class="small dmuted" href="?">Clear</a>{% endif %}
+</form>
+{% endif %}
+<div class="dtable-wrap"><table class="dtable">
+  <thead><tr>{% for h in headings %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>{% for cell in row.cells %}<td>{% if forloop.first %}<a class="rowlink" href="{% url 'dashboard:resource_edit' res.key row.obj.pk %}">{{ cell|default:"(untitled)" }}</a>{% else %}{{ cell|default_if_none:"—" }}{% endif %}</td>{% endfor %}</tr>
+  {% empty %}<tr><td colspan="{{ headings|length }}" class="dtable-empty">Nothing here yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "dashboard/_pager.html" %}
+{% endblock %}

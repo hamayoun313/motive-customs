@@ -1,0 +1,13 @@
+{% autoescape off %}New paid order {{ order.number }}
+
+Customer: {{ order.customer_name }} <{{ order.email }}>{% if order.phone %} · {{ order.phone }}{% endif %}
+Fulfilment: {{ order.get_fulfilment_method_display }} — {{ order.shipping_method_name }}
+Status: {{ order.get_status_display }}{% if order.vehicle_details %}
+Vehicle: {{ order.vehicle_details }}{% endif %}{% if order.customer_note %}
+Customer note: {{ order.customer_note }}{% endif %}{% if order.installation_request %}
+Installation request: {{ order.installation_request }}{% endif %}
+
+{% include "emails/_order_lines.txt" %}
+
+Open in dashboard:
+{{ SITE_URL }}/dashboard/orders/{{ order.pk }}/{% endautoescape %}

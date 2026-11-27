@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if obj %}{{ obj }}{% else %}New {{ res.label|lower }}{% endif %}{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:resource_list' res.key %}">{{ res.label_plural }}</a> / {% if obj %}{{ obj|truncatechars:60 }}{% else %}New{% endif %}{% endblock %}
+{% block content %}
+<div class="dhead">
+  <div><h1>{% if obj %}{{ obj|truncatechars:80 }}{% else %}New {{ res.label|lower }}{% endif %}</h1>{% if res.note %}<p>{{ res.note }}</p>{% endif %}</div>
+  <div class="dhead-actions">
+    {% if preview_url %}<a class="dbtn dbtn-ghost" href="{{ preview_url }}" target="_blank" rel="noopener">Preview &nearr;</a>{% endif %}
+    {% if obj and res.can_delete %}<a class="dbtn dbtn-danger" href="{% url 'dashboard:resource_delete' res.key obj.pk %}">Delete</a>{% endif %}
+  </div>
+</div>
+<form method="post" enctype="multipart/form-data" class="dcard" novalidate>
+  {% csrf_token %}
+  {% include "dashboard/_form.html" %}
+  <div class="dactions">
+    <button class="dbtn" type="submit">Save</button>
+    <button class="dbtn dbtn-ghost" type="submit" name="save_continue" value="1">Save & keep editing</button>
+    <a class="dbtn dbtn-ghost" href="{% url 'dashboard:resource_list' res.key %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

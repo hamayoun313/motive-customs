@@ -1,0 +1,18 @@
+{% extends "accounts/_layout.html" %}{% load store %}
+{% block title %}My Account | {{ business.business_name }}{% endblock %}
+{% block account %}
+<h1 class="h-sub">Welcome back{% if user.first_name %}, {{ user.first_name }}{% endif %}.</h1>
+{% if not user.email_verified %}<div class="notice">{% icon "mail" %}<span>Please confirm your email using the link we sent when you signed up.</span></div>{% endif %}
+{% if open_quotes %}<div class="notice">{% icon "alert" %}<span>You have {{ open_quotes }} quote{{ open_quotes|pluralize }} waiting for your response. <a href="{% url 'accounts:enquiries' %}">View quotes</a>.</span></div>{% endif %}
+<div class="account-cards">
+  <a class="account-card" href="{% url 'accounts:orders' %}"><span class="ac-label">Orders</span><span class="ac-value">{{ orders|length }}{% if orders|length == 3 %}+{% endif %}</span><span class="ac-sub">Recent orders</span></a>
+  <a class="account-card" href="{% url 'accounts:vehicles' %}"><span class="ac-label">Vehicles</span><span class="ac-value">{{ vehicles|length }}</span><span class="ac-sub">Saved for quick fitment</span></a>
+  <a class="account-card" href="{% url 'accounts:wishlist' %}"><span class="ac-label">Wishlist</span><span class="ac-value">{{ wishlist_count }}</span><span class="ac-sub">Saved products</span></a>
+</div>
+<h2 class="h-small">Recent orders</h2>
+{% include "accounts/_orders_table.html" %}
+{% if vehicles %}
+<h2 class="h-small">Shop for your vehicle</h2>
+<div class="chip-row">{% for v in vehicles %}<a class="filter-btn" href="{% url 'storefront:vehicle_products' v.make.slug v.model.slug %}{% if v.generation %}?gen={{ v.generation.pk }}{% elif v.year %}?year={{ v.year }}{% endif %}">{{ v }}</a>{% endfor %}</div>
+{% endif %}
+{% endblock %}

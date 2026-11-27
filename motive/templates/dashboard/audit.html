@@ -1,0 +1,14 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block crumbs %}Business / Audit log{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>Audit log</h1><p>Sign-ins, settings changes, refunds, stock adjustments and other sensitive actions. Entries can't be edited.</p></div></div>
+<form class="dfilters" method="get"><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Action, summary or staff email" aria-label="Search audit log"><button class="dbtn dbtn-ghost dbtn-sm" type="submit">Search</button></form>
+<div class="dtable-wrap"><table class="dtable">
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Summary</th><th>IP</th></tr></thead>
+  <tbody>{% for a in page %}
+    <tr><td class="small">{{ a.created_at|date:"j M Y, g:i:s a" }}</td><td class="small">{{ a.actor.email|default:"system / customer" }}</td><td class="mono">{{ a.action }}</td><td class="small">{{ a.summary }}</td><td class="mono dmuted">{{ a.ip_address|default:"" }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="dtable-empty">No entries.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "dashboard/_pager.html" %}
+{% endblock %}

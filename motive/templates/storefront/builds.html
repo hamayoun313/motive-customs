@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}Builds & Completed Projects | {{ business.business_name }}{% endblock %}
+{% block meta_description %}Completed customisation projects by Motive Customs — lighting, body kits, exhausts and styling.{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Builds</span></nav>
+    <div class="eyebrow">The Portfolio</div>
+    <h1>Builds that speak for themselves.</h1>
+    {% if makes %}<div class="chip-row"><a class="filter-btn{% if not make %} active{% endif %}" href="{{ request.path }}">All</a>{% for m in makes %}<a class="filter-btn{% if make == m.slug %} active{% endif %}" href="?make={{ m.slug }}">{{ m.name }}</a>{% endfor %}</div>{% endif %}
+  </div>
+</section>
+<section class="section-tight section-black">
+  <div class="container">
+    {% if projects %}
+    <div class="grid grid-3">{% for project in projects %}{% include "storefront/partials/project_card.html" %}{% endfor %}</div>
+    {% else %}
+    <div class="empty-state"><h3>New builds are on the way.</h3><p>Follow along on Instagram while we photograph our latest projects.</p>{% if business.instagram_url %}<a class="btn btn-outline" href="{{ business.instagram_url }}" target="_blank" rel="noopener">Instagram</a>{% endif %}<a class="btn btn-primary" href="{% url 'storefront:quote' %}">Start Your Build</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

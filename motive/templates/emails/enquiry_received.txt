@@ -1,0 +1,11 @@
+{% autoescape off %}Hi {{ enquiry.name }},
+
+Thanks for getting in touch. We've received your {{ enquiry.get_kind_display|lower }} (reference {{ enquiry.reference }}) and our team will follow up soon.
+{% if enquiry.vehicle_display %}
+Vehicle: {{ enquiry.vehicle_display }}{% endif %}{% if enquiry.service_label %}
+Regarding: {{ enquiry.service_label }}{% endif %}
+
+If you need to add anything, just reply to this email.
+
+{{ business.business_name }}{% if business.phone %}
+{{ business.phone }}{% endif %}{% endautoescape %}

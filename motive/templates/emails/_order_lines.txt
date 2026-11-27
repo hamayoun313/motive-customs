@@ -1,0 +1,7 @@
+{% load store %}{% autoescape off %}{% for i in order.items.all %}- {{ i.quantity }} × {{ i.product_name }}{% if i.variant_name %} ({{ i.variant_name }}){% endif %} — {{ i.line_subtotal|money2 }}{% if i.fitment_confirmation_required %} [fitment to be confirmed]{% endif %}
+{% endfor %}
+Subtotal: {{ order.subtotal|money2 }}{% if order.discount_total %}
+Discount{% if order.discount_code %} ({{ order.discount_code }}){% endif %}: −{{ order.discount_total|money2 }}{% endif %}
+{{ order.shipping_method_name|default:"Delivery" }}: {% if order.shipping_total %}{{ order.shipping_total|money2 }}{% else %}Free{% endif %}
+Total: {{ order.total|money2 }} {{ order.currency }}{% if order.gst_registered %}
+Includes GST: {{ order.tax_total|money2 }}{% endif %}{% endautoescape %}

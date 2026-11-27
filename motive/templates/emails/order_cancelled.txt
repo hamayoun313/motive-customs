@@ -1,0 +1,7 @@
+{% autoescape off %}Hi {{ order.first_name }},
+
+Order {{ order.number }} has been cancelled.{% if order.is_paid %} If a refund applies, you'll receive a separate email once it has been processed.{% endif %}
+
+Questions? Reply to this email{% if business.phone %} or call {{ business.phone }}{% endif %}.
+
+{{ business.business_name }}{% endautoescape %}

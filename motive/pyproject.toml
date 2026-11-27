@@ -1,0 +1,35 @@
+[project]
+name = "motive-customs"
+version = "0.1.0"
+description = "Motive Customs e-commerce and business management platform"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1,<6.2",
+    "djangorestframework>=3.18,<3.19",
+    "drf-spectacular>=0.30",
+    "django-filter>=26.2",
+    "psycopg[binary]>=3.3",
+    "dj-database-url>=3.1",
+    "pillow>=13.0",
+    "whitenoise>=6.12",
+    "gunicorn>=27.0",
+    "stripe>=17.1",
+    "pyotp>=2.12",
+    "segno>=1.6.6",
+    "django-storages[s3]>=1.14.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-django>=4.14",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["tests.py", "test_*.py"]
+addopts = "-q --strict-markers"
+testpaths = ["apps", "tests"]
+
+[tool.uv]
+package = false

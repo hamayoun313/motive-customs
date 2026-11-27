@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}News & Updates | {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero page-hero--compact"><div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">News</span></nav>
+  <h1>From the workshop.</h1>
+</div></section>
+<section class="section-tight section-black"><div class="container">
+  {% if articles %}<div class="grid grid-3">{% for a in articles %}{% include "storefront/partials/article_card.html" %}{% endfor %}</div>
+  {% else %}<div class="empty-state"><h3>No news yet.</h3><p>Check back soon for new parts and builds.</p></div>{% endif %}
+</div></section>
+{% endblock %}

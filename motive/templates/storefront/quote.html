@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}Request A Quote | {{ business.business_name }}{% endblock %}
+{% block meta_description %}Tell us about your vehicle and the upgrades you want — we'll send an itemised quote in AUD.{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Get A Quote</span></nav>
+    <h1>Tell us about your vehicle. We'll handle the rest.</h1>
+    <p>Fill out the details below and our build team will follow up with a detailed, itemised quote.</p>
+  </div>
+</section>
+<section class="section section-black">
+  <div class="container quote-grid">
+    <div class="form-panel reveal">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        {{ form.product }}
+        {% if form.errors %}<div class="form-error show">Please check the highlighted fields.</div>{% endif %}
+        <div class="form-grid">
+          {% include "storefront/partials/field.html" with field=form.name %}
+          {% include "storefront/partials/field.html" with field=form.email %}
+          {% include "storefront/partials/field.html" with field=form.phone %}
+          {% include "storefront/partials/field.html" with field=form.service %}
+          {% include "storefront/partials/field.html" with field=form.vehicle_make %}
+          {% include "storefront/partials/field.html" with field=form.vehicle_model %}
+          {% include "storefront/partials/field.html" with field=form.vehicle_year %}
+          {% include "storefront/partials/field.html" with field=form.budget %}
+          {% include "storefront/partials/field.html" with field=form.preferred_date %}
+          {% include "storefront/partials/field.html" with field=form.requested_modifications full=True %}
+          {% include "storefront/partials/field.html" with field=form.vehicle_photos full=True %}
+          {% include "storefront/partials/field.html" with field=form.reference_photos full=True %}
+        </div>
+        <p class="form-note">Up to 6 photos each, JPG/PNG/WebP, max 10 MB per photo. A preferred date is a request only — we'll confirm availability.</p>
+        <div class="form-submit"><button type="submit" class="btn btn-primary btn-block" data-loading-text="Sending…">Submit Quote Request</button></div>
+        <p class="form-note">By submitting you agree to be contacted about your request. See our <a href="{% url 'storefront:privacy' %}">privacy policy</a>.</p>
+      </form>
+    </div>
+    <aside class="reveal">
+      <div class="eyebrow">Why Request A Quote</div>
+      <h2 class="h-sub">No pressure, no guesswork.</h2>
+      <p>Every quote is based on your actual vehicle, your goals and your budget — not a flat rate.</p>
+      <ol class="steps">
+        <li><h4>We review your request</h4><p>Our team looks over your vehicle details and goals.</p></li>
+        <li><h4>We follow up</h4><p>We call or email to confirm details and answer questions.</p></li>
+        <li><h4>You get an itemised quote</h4><p>Parts, labour and timeline — you can accept it online.</p></li>
+      </ol>
+      <div class="aside-cta"><p class="label-strong">Know exactly what you want?</p><a href="{% url 'storefront:customise' %}" class="btn btn-outline">Use The Build Configurator</a></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

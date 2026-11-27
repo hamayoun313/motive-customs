@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Staff{% endblock %}
+{% block crumbs %}Business / Staff{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>Staff & roles</h1><p>Every staff member must sign in with two-step verification. Permissions are enforced on the server for every page and action.</p></div>
+  <div class="dhead-actions"><a class="dbtn" href="{% url 'dashboard:staff_new' %}">+ Add staff member</a></div></div>
+<div class="dtable-wrap"><table class="dtable">
+  <thead><tr><th>Name</th><th>Role</th><th>Two-step</th><th>Last sign-in</th><th>Status</th></tr></thead>
+  <tbody>{% for m in members %}
+    <tr><td><a class="rowlink" href="{% url 'dashboard:staff_edit' m.pk %}">{{ m.full_name }}</a><div class="dmuted small">{{ m.email }}</div></td>
+      <td>{{ m.get_role_display }}</td><td>{% if m.mfa_enabled %}<span class="ok">On</span>{% else %}<span class="warn">Not set up</span>{% endif %}</td>
+      <td class="small">{{ m.last_login|date:"j M Y, g:i a"|default:"Never" }}</td><td>{{ m.is_active|yesno:"Active,Disabled" }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+<div class="dcard" style="margin-top:24px"><h2>What each role can do</h2>
+  <div class="dtable-wrap"><table class="dtable dmatrix">
+    <thead><tr><th>Permission</th>{% for l in role_labels %}<th>{{ l }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for code, label, row in matrix %}<tr><td>{{ label }}<div class="mono dmuted">{{ code }}</div></td>{% for has in row %}<td>{% if has %}<span class="ok" aria-label="Yes">●</span>{% else %}<span class="dmuted" aria-label="No">–</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

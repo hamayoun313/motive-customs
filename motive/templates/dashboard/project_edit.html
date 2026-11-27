@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if project.pk %}{{ project.title }}{% else %}New build{% endif %}{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:projects' %}">Builds gallery</a> / {% if project.pk %}{{ project.title }}{% else %}New{% endif %}{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>{% if project.pk %}{{ project.title }}{% else %}New build{% endif %}</h1></div>
+  {% if project.pk and project.status == "published" %}<div class="dhead-actions"><a class="dbtn dbtn-ghost" href="{{ project.get_absolute_url }}" target="_blank" rel="noopener">View &nearr;</a></div>{% endif %}</div>
+<div class="dnotice">Only publish genuine Motive Customs work, with the vehicle owner's permission. Don't use stock or competitor photos. Tick “Sample” for demonstration content — it is labelled publicly as a sample.</div>
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="dcard"><h2>Details</h2>{% include "dashboard/_form.html" %}</div>
+  <div class="dcard"><h2>Photos</h2>
+    {{ images.management_form }}
+    {% if images.forms %}
+    <div class="dimg-grid">
+      {% for f in images %}
+      <div class="dimg-card">{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+        <img src="{{ f.instance.asset.thumb_url }}" alt="{{ f.instance.asset.alt_text }}" loading="lazy">
+        <div class="body">{% include "dashboard/_field.html" with field=f.kind %}{% include "dashboard/_field.html" with field=f.sort_order %}<label class="ddelete">{{ f.DELETE }} Remove</label>
+          <a class="small dmuted" href="{% url 'dashboard:media_detail' f.instance.asset_id %}">Edit alt text</a></div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="dmuted">No photos yet.</p>{% endif %}
+    <div class="dgrid" style="margin-top:16px">
+      <div class="dfield"><label for="up-before">Add “before” photos</label><input id="up-before" type="file" name="upload_before" accept="image/jpeg,image/png,image/webp" multiple></div>
+      <div class="dfield"><label for="up-after">Add “after” photos</label><input id="up-after" type="file" name="upload_after" accept="image/jpeg,image/png,image/webp" multiple></div>
+      <div class="dfield"><label for="up-gallery">Add gallery photos</label><input id="up-gallery" type="file" name="upload_gallery" accept="image/jpeg,image/png,image/webp" multiple></div>
+    </div>
+  </div>
+  <div class="dactions dactions-sticky"><button class="dbtn" type="submit">Save build</button><a class="dbtn dbtn-ghost" href="{% url 'dashboard:projects' %}">Cancel</a></div>
+</form>
+{% endblock %}

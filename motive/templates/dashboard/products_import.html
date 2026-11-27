@@ -1,0 +1,41 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Import products{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:products' %}">Products</a> / Import{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>Import products from CSV</h1><p>Rows are matched by SKU: existing products are updated, new SKUs are created. Nothing is saved until you confirm the preview.</p></div>
+  <div class="dhead-actions"><a class="dbtn dbtn-ghost" href="?template=1">Download template</a></div></div>
+
+{% if error %}<div class="dash-msg dash-msg-error">{{ error }}</div>{% endif %}
+
+{% if not rows %}
+<div class="dcard">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="dfield"><label for="file">CSV file (UTF-8, max 2 MB)</label><input id="file" type="file" name="file" accept=".csv,text/csv" required></div>
+    <div class="dactions"><button class="dbtn" type="submit">Preview import</button></div>
+  </form>
+  <h3>Columns</h3>
+  <p class="small mono dmuted">{{ fields|join:", " }}</p>
+  <p class="dhelp">Only <span class="mono">sku</span> and <span class="mono">name</span> are required. Blank cells leave existing values unchanged where possible. <span class="mono">stock</span> sets the default option's on-hand count and is logged as a stock adjustment. New categories and brands are created by name. Status defaults to draft.</p>
+</div>
+{% else %}
+<div class="dstats">
+  <div class="dstat"><div class="k">Ready</div><div class="v ok">{{ ok_count }}</div></div>
+  <div class="dstat{% if err_count %} alert{% endif %}"><div class="k">With errors (skipped)</div><div class="v">{{ err_count }}</div></div>
+</div>
+<div class="dtable-wrap"><table class="dtable">
+  <thead><tr><th>Line</th><th>SKU</th><th>Name</th><th>Action</th><th>Price</th><th>Status</th><th>Problems</th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr><td>{{ r.line }}</td><td class="mono">{{ r.data.sku }}</td><td>{{ r.data.name|truncatechars:60 }}</td><td>{{ r.action }}</td><td>{{ r.parsed.price|default:"—" }}</td><td>{{ r.parsed.status }}</td>
+      <td>{% if r.errors %}<span class="bad small">{{ r.errors|join:"; " }}</span>{% else %}<span class="ok small">OK</span>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% if ok_count %}
+<form method="post" class="dactions">
+  {% csrf_token %}<input type="hidden" name="confirm" value="1">
+  <button class="dbtn" type="submit">Import {{ ok_count }} row{{ ok_count|pluralize }}</button>
+  <a class="dbtn dbtn-ghost" href="{% url 'dashboard:products_import' %}">Start again</a>
+</form>
+{% else %}<div class="dactions"><a class="dbtn dbtn-ghost" href="{% url 'dashboard:products_import' %}">Start again</a></div>{% endif %}
+{% endif %}
+{% endblock %}

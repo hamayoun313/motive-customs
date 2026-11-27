@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Emails sent{% endblock %}
+{% block crumbs %}Business / Emails sent{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>Emails sent</h1><p>Every email the platform tried to send. “Accepted by email provider” means the mail server took the message. It does <strong>not</strong> confirm delivery to the inbox.</p></div></div>
+<p class="small dmuted">Current sending method: <span class="mono">{{ backend }}</span>{% if "console" in backend or "locmem" in backend %} — development only, emails are not actually delivered.{% endif %}</p>
+<form class="dfilters" method="get"><select name="status" aria-label="Status" data-autosubmit><option value="">Any status</option>{% for v, l in statuses %}<option value="{{ v }}"{% if request.GET.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+<div class="dtable-wrap"><table class="dtable">
+  <thead><tr><th>When</th><th>To</th><th>Subject</th><th>Type</th><th>Status</th></tr></thead>
+  <tbody>{% for m in page %}
+    <tr><td class="small">{{ m.created_at|date:"j M Y, g:i a" }}</td><td class="small">{{ m.to|default:"—" }}</td><td class="small">{{ m.subject }}</td><td class="mono dmuted">{{ m.template }}</td>
+      <td><span class="status-pill {% if m.status == 'failed' %}status-failed{% elif m.status == 'handed_off' %}status-paid{% endif %}">{{ m.get_status_display }}</span>{% if m.error %}<div class="bad small">{{ m.error|truncatechars:140 }}</div>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="dtable-empty">No emails yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "dashboard/_pager.html" %}
+{% endblock %}

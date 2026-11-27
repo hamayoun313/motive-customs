@@ -1,0 +1,58 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block crumbs %}Catalogue / Inventory{% endblock %}
+{% block content %}
+<div class="dhead">
+  <div><h1>Inventory</h1><p>Available = on hand − reserved. Stock is reserved while a customer is paying and deducted only when Stripe confirms payment. Every change is logged.</p></div>
+  <div class="dhead-actions"><a class="dbtn dbtn-ghost" href="?export=csv{% if q %}&q={{ q|urlencode }}{% endif %}{% if request.GET.state %}&state={{ request.GET.state }}{% endif %}">Export CSV</a></div>
+</div>
+<form class="dfilters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="SKU or product" aria-label="Search stock">
+  <select name="state" aria-label="Stock state" data-autosubmit><option value="">All tracked items</option><option value="low"{% if request.GET.state == "low" %} selected{% endif %}>Low stock</option><option value="out"{% if request.GET.state == "out" %} selected{% endif %}>Out of stock</option><option value="reserved"{% if request.GET.state == "reserved" %} selected{% endif %}>Has reservations</option></select>
+  <button class="dbtn dbtn-ghost dbtn-sm" type="submit">Filter</button>
+</form>
+<div class="dtable-wrap"><table class="dtable">
+  <thead><tr><th>Item</th><th>SKU</th><th class="num">On hand</th><th class="num">Reserved</th><th class="num">Available</th><th class="num">Alert at</th>{% if can_adjust %}<th>Adjust</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for v in page %}
+    <tr>
+      <td><a class="rowlink" href="{% url 'dashboard:product_edit' v.product_id %}">{{ v.product.name }}</a>{% if v.name %}<div class="dmuted small">{{ v.name }}</div>{% endif %}{% if not v.is_active %}<div class="dmuted small">Inactive option</div>{% endif %}</td>
+      <td class="mono">{{ v.sku }}</td>
+      <td class="num">{{ v.stock_on_hand }}</td>
+      <td class="num">{{ v.stock_reserved }}</td>
+      <td class="num {% if v.available == 0 %}bad{% elif v.is_low_stock %}warn{% endif %}">{{ v.available }}{% if v.allow_backorder %}<div class="dmuted small">backorder ok</div>{% endif %}</td>
+      <td class="num dmuted">{{ v.low_stock_threshold }}</td>
+      {% if can_adjust %}
+      <td>
+        <form method="post" action="{% url 'dashboard:inventory_adjust' v.pk %}" class="dfilters" style="margin:0;flex-wrap:nowrap" data-adjust-form>
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <select name="mode" aria-label="Mode"><option value="delta">Add / remove</option><option value="set">Set count</option></select>
+          <input name="qty" type="number" step="1" required style="width:90px" aria-label="Quantity">
+          <select name="reason" aria-label="Reason">{% for code, label in reasons %}{% if code != "sale" and code != "reserve" and code != "release" %}<option value="{{ code }}"{% if code == "adjustment" %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select>
+          <input name="note" maxlength="200" placeholder="Note" style="width:130px" aria-label="Note">
+          <button class="dbtn dbtn-sm" type="submit">Save</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% empty %}<tr><td colspan="7" class="dtable-empty">No stock-tracked items found.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "dashboard/_pager.html" %}
+
+<div class="dcard" style="margin-top:24px">
+  <h2>Recent stock movements</h2>
+  {% if movements %}
+  <div class="dtable-wrap"><table class="dtable">
+    <thead><tr><th>When</th><th>Item</th><th>Reason</th><th class="num">On hand Δ</th><th class="num">Reserved Δ</th><th class="num">After</th><th>By / order</th><th>Note</th></tr></thead>
+    <tbody>{% for m in movements %}
+      <tr><td class="small">{{ m.created_at|date:"j M, g:i a" }}</td><td class="small">{{ m.variant.sku }}</td><td class="small">{{ m.get_reason_display }}</td>
+        <td class="num">{% if m.on_hand_delta %}{{ m.on_hand_delta|stringformat:"+d" }}{% endif %}</td><td class="num">{% if m.reserved_delta %}{{ m.reserved_delta|stringformat:"+d" }}{% endif %}</td>
+        <td class="num">{{ m.on_hand_after }} / {{ m.reserved_after }}</td>
+        <td class="small">{% if m.actor %}{{ m.actor.full_name }}{% endif %}{% if m.order %} <a href="{% url 'dashboard:order' m.order_id %}">{{ m.order.number }}</a>{% endif %}</td>
+        <td class="small dmuted">{{ m.note }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="dmuted">No stock movements yet.</p>{% endif %}
+</div>
+{% endblock %}

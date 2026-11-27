@@ -1,0 +1,6 @@
+<div class="form-group{% if full %} full{% endif %}{% if field.errors %} has-error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ label|default:field.label }}{% if field.field.required %} *{% endif %}</label>
+  {{ field }}
+  {% if field.help_text %}<small class="help">{{ field.help_text }}</small>{% endif %}
+  {% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+</div>

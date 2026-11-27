@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load store %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="section-tight section-black account-section">
+  <div class="container account-layout">
+    <nav class="account-nav" aria-label="Account">
+      <div class="account-hello">{{ user.first_name|default:user.email }}</div>
+      <a href="{% url 'accounts:overview' %}"{% if section == "overview" %} class="active" aria-current="page"{% endif %}>Overview</a>
+      <a href="{% url 'accounts:orders' %}"{% if section == "orders" %} class="active" aria-current="page"{% endif %}>Orders</a>
+      <a href="{% url 'accounts:enquiries' %}"{% if section == "enquiries" %} class="active" aria-current="page"{% endif %}>Quotes &amp; enquiries</a>
+      <a href="{% url 'accounts:vehicles' %}"{% if section == "vehicles" %} class="active" aria-current="page"{% endif %}>My vehicles</a>
+      <a href="{% url 'accounts:wishlist' %}"{% if section == "wishlist" %} class="active" aria-current="page"{% endif %}>Wishlist</a>
+      <a href="{% url 'accounts:addresses' %}"{% if section == "addresses" %} class="active" aria-current="page"{% endif %}>Addresses</a>
+      <a href="{% url 'accounts:profile' %}"{% if section == "profile" %} class="active" aria-current="page"{% endif %}>Profile &amp; password</a>
+      <a href="{% url 'accounts:security' %}"{% if section == "security" %} class="active" aria-current="page"{% endif %}>Two-step verification</a>
+      {% if user.is_staff_member %}<a href="{% url 'dashboard:home' %}" class="account-staff">Staff dashboard →</a>{% endif %}
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-btn">Sign out</button></form>
+    </nav>
+    <div class="account-main">{% block account %}{% endblock %}</div>
+  </div>
+</section>
+{% endblock %}
+{% block footer_top %}{% endblock %}

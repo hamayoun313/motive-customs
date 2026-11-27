@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}Customisation Services | {{ business.business_name }}{% endblock %}
+{% block meta_description %}Lighting upgrades, body kits, decals & graphics, caliper painting and exhaust systems — supplied and installed in-house by Motive Customs.{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Services</span></nav>
+    <h1>Every build starts with a service plan, not a guess.</h1>
+    <p>Supplied and installed in-house, from first consult to final detail.</p>
+  </div>
+</section>
+<section class="section section-black">
+  <div class="container">
+    {% for s in services %}
+    <div class="service-row{% cycle '' ' reverse' %}" id="{{ s.legacy_anchor|default:s.slug }}">
+      <div class="service-visual visual reveal">{% if s.hero_image %}<img class="visual-photo" src="{{ s.hero_image.url }}" alt="{{ s.hero_image.alt_text }}" loading="lazy">{% endif %}<div class="visual-shade"></div>{% if s.image_tag %}<span class="visual-tag">{{ s.image_tag }}</span>{% endif %}<div class="visual-label">{{ s.title }}</div></div>
+      <div class="service-text reveal">
+        <div class="tag-no">{{ forloop.counter|stringformat:"02d" }}</div>
+        <div class="eyebrow">{{ s.eyebrow|default:s.title }}</div>
+        <h3>{{ s.headline|default:s.title }}</h3>
+        <p>{{ s.summary }}</p>
+        {% if s.feature_list %}<ul class="feature-list">{% for f in s.feature_list %}<li>{% icon "check" %} {{ f }}</li>{% endfor %}</ul>{% endif %}
+        {% if s.starting_price %}<p class="from-price">From {{ s.starting_price|money }}</p>{% endif %}
+        <div class="service-actions"><a href="{{ s.get_absolute_url }}" class="btn btn-outline">Details</a><a href="{% url 'storefront:quote' %}?service={{ s.slug }}" class="btn btn-primary">Request This Service</a></div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state"><h3>Services are being updated.</h3><p>Contact us to discuss your build.</p><a class="btn btn-primary" href="{% url 'storefront:contact' %}">Contact Us</a></div>
+    {% endfor %}
+  </div>
+</section>
+<section class="cta-band">
+  <div class="container reveal">
+    <h2>Not sure which service fits your build?</h2>
+    <p>Send us a few details and we'll recommend the right plan for your vehicle and budget.</p>
+    <div class="cta-actions"><a href="{% url 'storefront:quote' %}" class="btn btn-dark">Get Your Custom Quote</a><a href="{% url 'storefront:contact' %}" class="btn btn-outline">Talk To The Shop</a></div>
+  </div>
+</section>
+{% endblock %}
+{% block footer_top %}{% endblock %}

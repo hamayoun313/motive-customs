@@ -1,0 +1,20 @@
+{% extends "accounts/_layout.html" %}
+{% block title %}My Vehicles | {{ business.business_name }}{% endblock %}
+{% block account %}
+<div class="account-head"><h1 class="h-sub">My vehicles</h1><a class="btn btn-sm btn-primary" href="{% url 'accounts:vehicle_new' %}">Add Vehicle</a></div>
+<p>Save your car to find parts listed for it faster. Fitment for each part is still confirmed by our team where marked.</p>
+<div class="account-list">
+{% for v in vehicles %}
+  <div class="account-item">
+    <div><strong>{{ v.nickname|default:v }}</strong>{% if v.is_primary %} <span class="badge">Main</span>{% endif %}{% if v.nickname %}<p>{{ v }}</p>{% endif %}</div>
+    <div class="account-item-actions">
+      <a class="btn btn-sm btn-primary" href="{% url 'storefront:vehicle_products' v.make.slug v.model.slug %}{% if v.generation %}?gen={{ v.generation.pk }}{% elif v.year %}?year={{ v.year }}{% endif %}">Shop Parts</a>
+      <a class="btn btn-sm btn-outline" href="{% url 'accounts:vehicle_edit' v.pk %}">Edit</a>
+      <form method="post" action="{% url 'accounts:vehicle_delete' v.pk %}">{% csrf_token %}<button class="link-btn">Remove</button></form>
+    </div>
+  </div>
+{% empty %}
+  <div class="empty-state"><p>No vehicles saved yet.</p><a class="btn btn-primary" href="{% url 'accounts:vehicle_new' %}">Add Your Vehicle</a></div>
+{% endfor %}
+</div>
+{% endblock %}

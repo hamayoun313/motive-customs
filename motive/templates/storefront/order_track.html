@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Track Your Order | {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container narrow">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Track Order</span></nav>
+  <h1>Track your order.</h1>
+  <p>Enter your order number and the email you used at checkout.</p>
+  <form method="post" class="form-panel" novalidate>
+    {% csrf_token %}
+    <div class="form-grid">
+      {% include "storefront/partials/field.html" with field=form.number %}
+      {% include "storefront/partials/field.html" with field=form.email %}
+    </div>
+    <div class="form-submit"><button class="btn btn-primary btn-block">Find My Order</button></div>
+    {% if not user.is_authenticated %}<p class="form-note">Have an account? <a href="{% url 'accounts:login' %}">Sign in</a> to see all your orders.</p>{% endif %}
+  </form>
+</div></section>
+{% endblock %}

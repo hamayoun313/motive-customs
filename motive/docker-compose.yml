@@ -1,0 +1,25 @@
+# Local development services only. Never point this at production data.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: motive
+      POSTGRES_USER: motive
+      POSTGRES_PASSWORD: motive_dev_only
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U motive"]
+      interval: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  pgdata:

@@ -1,0 +1,10 @@
+{% extends "accounts/_layout.html" %}
+{% block title %}Wishlist | {{ business.business_name }}{% endblock %}
+{% block account %}
+<h1 class="h-sub">Wishlist</h1>
+{% if products %}
+<div class="grid grid-3 product-grid">{% for product in products %}{% include "storefront/partials/product_card.html" %}{% endfor %}</div>
+{% else %}
+<div class="empty-state"><p>Nothing saved yet. Tap “Save” on any product to keep it here.</p><a class="btn btn-primary" href="{% url 'storefront:shop' %}">Browse The Shop</a></div>
+{% endif %}
+{% endblock %}

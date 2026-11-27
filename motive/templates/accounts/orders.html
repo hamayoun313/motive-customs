@@ -1,0 +1,6 @@
+{% extends "accounts/_layout.html" %}
+{% block title %}My Orders | {{ business.business_name }}{% endblock %}
+{% block account %}
+<h1 class="h-sub">Orders</h1>
+{% include "accounts/_orders_table.html" %}
+{% endblock %}

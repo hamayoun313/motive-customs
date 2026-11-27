@@ -1,0 +1,19 @@
+{% extends "accounts/_layout.html" %}{% load store %}
+{% block title %}Quotes & Enquiries | {{ business.business_name }}{% endblock %}
+{% block account %}
+<h1 class="h-sub">Quotes &amp; enquiries</h1>
+<h2 class="h-small">Quotes</h2>
+{% if quotes %}
+<div class="table-wrap"><table class="quote-table">
+  <thead><tr><th>Quote</th><th>Vehicle</th><th>Status</th><th class="num">Total</th></tr></thead>
+  <tbody>{% for q in quotes %}<tr><td><a class="text-link-inline" href="{{ q.get_absolute_url }}">{{ q.number }}</a></td><td>{{ q.vehicle|default:"—" }}</td><td><span class="status-pill status-{{ q.status }}">{{ q.get_status_display }}</span></td><td class="num">{{ q.total|money2 }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="muted">No quotes yet.</p>{% endif %}
+<h2 class="h-small">Requests you've sent</h2>
+{% if enquiries %}
+<div class="table-wrap"><table class="quote-table">
+  <thead><tr><th>Reference</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+  <tbody>{% for e in enquiries %}<tr><td>{{ e.reference }}</td><td>{{ e.get_kind_display }}{% if e.vehicle_display %}<small class="muted"> · {{ e.vehicle_display }}</small>{% endif %}</td><td>{{ e.created_at|date:"j M Y" }}</td><td><span class="status-pill">{{ e.get_status_display }}</span></td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="muted">No enquiries yet. <a class="text-link-inline" href="{% url 'storefront:quote' %}">Request a quote</a>.</p>{% endif %}
+{% endblock %}

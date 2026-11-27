@@ -1,0 +1,19 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if member %}{{ member.full_name }}{% else %}Add staff{% endif %}{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:staff' %}">Staff</a> / {% if member %}{{ member.email }}{% else %}New{% endif %}{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>{% if member %}{{ member.full_name }}{% else %}Add staff member{% endif %}</h1>
+  {% if not member %}<p>They'll receive an email with a one-time link to choose their password, then set up two-step verification on first sign-in.</p>{% endif %}</div></div>
+<div class="dcard">
+  <form method="post">{% csrf_token %}
+    {% include "dashboard/_form.html" %}
+    {% if member %}
+    <div class="dgrid" style="margin-top:14px">
+      <div class="dfield dfield-check"><label><input type="checkbox" name="resend_invite" value="1"> <span>Email a new set-password link</span></label></div>
+      {% if member.mfa_enabled and member.pk != user.pk %}<div class="dfield dfield-check"><label><input type="checkbox" name="reset_mfa" value="1"> <span>Reset two-step verification (lost phone)</span></label></div>{% endif %}
+    </div>
+    {% endif %}
+    <div class="dactions"><button class="dbtn" type="submit">{% if member %}Save{% else %}Create & send invite{% endif %}</button><a class="dbtn dbtn-ghost" href="{% url 'dashboard:staff' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

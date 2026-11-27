@@ -1,0 +1,11 @@
+{% autoescape off %}Hi {{ order.first_name }},
+
+Good news — order {{ order.number }} is on its way.
+{% if shipment %}
+Carrier: {{ shipment.carrier }}{% if shipment.tracking_number %}
+Tracking number: {{ shipment.tracking_number }}{% endif %}{% if shipment.tracking_url %}
+Track it: {{ shipment.tracking_url }}{% endif %}
+{% endif %}
+Order status: {{ SITE_URL }}{{ order.get_absolute_url }}
+
+{{ business.business_name }}{% endautoescape %}

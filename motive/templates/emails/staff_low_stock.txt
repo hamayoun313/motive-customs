@@ -1,0 +1,5 @@
+{% autoescape off %}These variants are at or below their low-stock threshold:
+
+{% for v in variants %}- {{ v.product.name }} — {{ v.name }} (SKU {{ v.sku }}): {{ v.available }} available
+{% endfor %}
+Inventory: {{ SITE_URL }}/dashboard/inventory/{% endautoescape %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}Your Cart | {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero page-hero--compact"><div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Cart</span></nav>
+  <h1>Your cart</h1>
+</div></section>
+<section class="section-tight section-black">
+  <div class="container">
+    {% if totals.lines %}
+    <div class="cart-layout">
+      <div class="cart-lines">
+        {% for l in totals.lines %}
+        <div class="cart-line">
+          <a class="cart-line-img" href="{{ l.product.get_absolute_url }}">{% if l.product.primary_image %}<img src="{{ l.product.primary_image.asset.thumb_url }}" alt="" loading="lazy">{% endif %}</a>
+          <div class="cart-line-info">
+            <a class="cart-line-name" href="{{ l.product.get_absolute_url }}">{{ l.product.name }}</a>
+            {% if l.variant.name and l.product.has_options %}<div class="cart-line-variant">{{ l.variant.name }}</div>{% endif %}
+            {% if l.vehicle_note %}<div class="cart-line-variant">Vehicle: {{ l.vehicle_note }}</div>{% endif %}
+            {% if l.product.requires_fitment_confirmation %}<div class="badge badge-warn">Fitment to be confirmed</div>{% endif %}
+            {% if l.product.purchase_type == "installed" %}<div class="badge">Supplied &amp; installed</div>{% endif %}
+            <div class="cart-line-price">{{ l.unit_price|money2 }} each</div>
+          </div>
+          <form method="post" action="{% url 'storefront:cart_update' %}" class="cart-line-qty">
+            {% csrf_token %}<input type="hidden" name="item" value="{{ l.item_id }}">
+            <label class="sr-only" for="qty-{{ l.item_id }}">Quantity</label>
+            <div class="qty"><button type="button" data-qty="-1" aria-label="Decrease">−</button><input id="qty-{{ l.item_id }}" type="number" name="quantity" value="{{ l.quantity }}" min="1" max="50" inputmode="numeric" data-autosubmit><button type="button" data-qty="1" aria-label="Increase">+</button></div>
+            <noscript><button class="btn btn-sm btn-outline">Update</button></noscript>
+          </form>
+          <div class="cart-line-total">{{ l.subtotal|money2 }}</div>
+          <form method="post" action="{% url 'storefront:cart_remove' %}" class="cart-line-remove">
+            {% csrf_token %}<input type="hidden" name="item" value="{{ l.item_id }}">
+            <button class="icon-btn" aria-label="Remove {{ l.product.name }}">{% icon "x" %}</button>
+          </form>
+        </div>
+        {% endfor %}
+        <a href="{% url 'storefront:shop' %}" class="text-link">← Continue shopping</a>
+      </div>
+      <aside class="order-summary">
+        <h2>Order summary</h2>
+        <form method="post" action="{% url 'storefront:cart_discount' %}" class="discount-form">
+          {% csrf_token %}
+          {% if totals.discount %}
+            <div class="discount-applied"><span>Code <strong>{{ totals.discount.code }}</strong> applied</span><button name="remove" value="1" class="text-link">Remove</button></div>
+            {% if totals.discount_error %}<small class="field-error">{{ totals.discount_error }}</small>{% endif %}
+          {% else %}
+            <label for="code" class="sr-only">Discount code</label>
+            <input id="code" name="code" placeholder="Discount code" autocomplete="off" maxlength="40">
+            <button class="btn btn-sm btn-outline">Apply</button>
+          {% endif %}
+        </form>
+        <dl class="totals">
+          <div><dt>Subtotal</dt><dd>{{ totals.subtotal|money2 }}</dd></div>
+          {% if totals.discount_total %}<div class="discount"><dt>Discount</dt><dd>−{{ totals.discount_total|money2 }}</dd></div>{% endif %}
+          <div><dt>Delivery</dt><dd class="muted">Calculated at checkout</dd></div>
+          <div class="grand"><dt>Total</dt><dd>{{ totals.total|money2 }} <small>AUD</small></dd></div>
+        </dl>
+        {% if business.gst_registered and business.prices_include_gst %}<p class="fine-print">Prices include GST.</p>{% endif %}
+        {% if business.store_open %}
+        <a href="{% url 'storefront:checkout' %}" class="btn btn-primary btn-block">Checkout</a>
+        {% else %}
+        <p class="notice notice-warn">Online ordering is paused right now. Please <a href="{% url 'storefront:contact' %}">contact us</a> to order.</p>
+        {% endif %}
+        <ul class="trust-mini"><li>{% icon "lock" %} Secure payment by Stripe</li><li>{% icon "check" %} Prices confirmed by our system at checkout</li></ul>
+      </aside>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h2>Your cart is empty.</h2>
+      <p>Find parts for your vehicle or browse the full range.</p>
+      <div class="hero-actions center"><a class="btn btn-primary" href="{% url 'storefront:shop' %}">Shop All Parts</a><a class="btn btn-outline" href="{% url 'storefront:vehicles' %}">Shop By Vehicle</a></div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block footer_top %}{% endblock %}

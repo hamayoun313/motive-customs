@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}{% load store %}
+{% block title %}Quotes{% endblock %}
+{% block crumbs %}Leads / Quotes{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>Quotes</h1><p>Prepare itemised quotes, send them to customers and convert accepted quotes into payable orders.</p></div>
+  {% if "quotes.edit" in perms_codes %}<div class="dhead-actions"><a class="dbtn" href="{% url 'dashboard:quote_new' %}">+ New quote</a></div>{% endif %}</div>
+<form class="dfilters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Quote no., name or email" aria-label="Search quotes">
+  <select name="status" aria-label="Status"><option value="">Any status</option>{% for v, l in statuses %}<option value="{{ v }}"{% if request.GET.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="dbtn dbtn-ghost dbtn-sm" type="submit">Filter</button>
+</form>
+<div class="dtable-wrap"><table class="dtable">
+  <thead><tr><th>Quote</th><th>Customer</th><th>Vehicle</th><th>Status</th><th>Valid until</th><th class="num">Total</th></tr></thead>
+  <tbody>{% for q in page %}
+    <tr><td><a class="rowlink" href="{% url 'dashboard:quote' q.pk %}">{{ q.number }}</a>{% if q.enquiry %}<div class="dmuted small">from {{ q.enquiry.reference }}</div>{% endif %}</td>
+      <td>{{ q.customer_name }}<div class="dmuted small">{{ q.customer_email }}</div></td><td class="small">{{ q.vehicle|default:"—" }}</td>
+      <td><span class="status-pill status-{{ q.status }}">{{ q.get_status_display }}</span></td><td class="small">{{ q.valid_until|date:"j M Y"|default:"—" }}</td><td class="num">{{ q.total|money2 }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="dtable-empty">No quotes yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "dashboard/_pager.html" %}
+{% endblock %}

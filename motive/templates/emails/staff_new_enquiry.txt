@@ -1,0 +1,23 @@
+{% autoescape off %}New {{ enquiry.get_kind_display|lower }} — {{ enquiry.reference }}
+
+Name: {{ enquiry.name }}
+Email: {{ enquiry.email }}{% if enquiry.phone %}
+Phone: {{ enquiry.phone }}{% endif %}{% if enquiry.preferred_contact %}
+Preferred contact: {{ enquiry.preferred_contact }}{% endif %}{% if enquiry.service_label %}
+Regarding: {{ enquiry.service_label }}{% endif %}{% if enquiry.vehicle_display %}
+Vehicle: {{ enquiry.vehicle_display }}{% endif %}{% if enquiry.budget %}
+Budget: {{ enquiry.budget }}{% endif %}{% if enquiry.preferred_date %}
+Preferred date: {{ enquiry.preferred_date|date:"j M Y" }}{% endif %}{% if enquiry.subject %}
+Subject: {{ enquiry.subject }}{% endif %}{% if enquiry.requested_modifications %}
+
+Requested work:
+{{ enquiry.requested_modifications }}{% endif %}{% if enquiry.style_preferences %}
+
+Style:
+{{ enquiry.style_preferences }}{% endif %}{% if enquiry.message %}
+
+Message:
+{{ enquiry.message }}{% endif %}
+
+Attachments: {{ enquiry.attachments.count }}
+Open in dashboard: {{ SITE_URL }}/dashboard/enquiries/{{ enquiry.pk }}/{% endautoescape %}

@@ -1,0 +1,31 @@
+{% extends "dashboard/base.html" %}{% load store %}
+{% block title %}Payments{% endblock %}
+{% block crumbs %}Sales / Payments{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>Payments</h1><p>Every Stripe Checkout attempt and its outcome as reported by Stripe.</p></div></div>
+{% if not stripe_ready %}<div class="dnotice"><strong>Stripe isn't configured.</strong> Customers can't pay online until test keys are added to the server environment (see DEPLOYMENT.md). No live payments are possible without owner approval.</div>{% endif %}
+<form class="dfilters" method="get">
+  <select name="status" aria-label="Status" data-autosubmit><option value="">Any status</option>{% for v, l in statuses %}<option value="{{ v }}"{% if request.GET.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+</form>
+<div class="dtable-wrap"><table class="dtable">
+  <thead><tr><th>Created</th><th>Order</th><th>Status</th><th>Mode</th><th>Method</th><th>Stripe reference</th><th class="num">Amount</th></tr></thead>
+  <tbody>
+  {% for p in page %}
+    <tr><td class="small">{{ p.created_at|date:"j M Y, g:i a" }}</td>
+      <td><a class="rowlink" href="{% url 'dashboard:order' p.order_id %}">{{ p.order.number }}</a></td>
+      <td><span class="status-pill status-{{ p.status }}">{{ p.get_status_display }}</span>{% if p.failure_message %}<div class="bad small">{{ p.failure_message }}</div>{% endif %}</td>
+      <td>{% if p.livemode %}Live{% else %}<span class="badge badge-warn">Test</span>{% endif %}</td>
+      <td class="small">{{ p.payment_method_type|default:"—" }}</td>
+      <td class="mono dmuted">{{ p.stripe_payment_intent_id|default:p.stripe_checkout_session_id|default:"—"|truncatechars:28 }}</td>
+      <td class="num">{{ p.amount|money2 }}</td></tr>
+  {% empty %}<tr><td colspan="7" class="dtable-empty">No payments recorded yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "dashboard/_pager.html" %}
+<div class="dcard" style="margin-top:24px">
+  <h2>Recent refunds</h2>
+  {% if refunds %}<div class="dtable-wrap"><table class="dtable"><thead><tr><th>Date</th><th>Order</th><th>Status</th><th>Reason</th><th>By</th><th class="num">Amount</th></tr></thead><tbody>
+  {% for r in refunds %}<tr><td class="small">{{ r.created_at|date:"j M Y" }}</td><td><a class="rowlink" href="{% url 'dashboard:order' r.order_id %}">{{ r.order.number }}</a></td><td><span class="status-pill status-{{ r.status }}">{{ r.get_status_display }}</span></td><td class="small">{{ r.reason }}</td><td class="small">{{ r.created_by.full_name|default:"—" }}</td><td class="num">{{ r.amount|money2 }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="dmuted">No refunds.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% load store %}{% if orders %}
+<div class="table-wrap">
+<table class="quote-table">
+  <thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Payment</th><th class="num">Total</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+  <tr><td><a href="{% url 'accounts:order' o.number %}" class="text-link-inline">{{ o.number }}</a></td><td>{{ o.placed_at|date:"j M Y" }}</td>
+    <td><span class="status-pill status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+    <td><span class="status-pill status-{{ o.payment_status }}">{{ o.get_payment_status_display }}</span></td>
+    <td class="num">{{ o.total|money2 }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state"><p>No orders yet.</p><a class="btn btn-primary" href="{% url 'storefront:shop' %}">Start Shopping</a></div>
+{% endif %}

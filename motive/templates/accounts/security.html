@@ -1,0 +1,34 @@
+{% extends "accounts/_layout.html" %}{% load store %}
+{% block title %}Two-Step Verification | {{ business.business_name }}{% endblock %}
+{% block account %}
+<h1 class="h-sub">Two-step verification</h1>
+{% if user.mfa_enabled %}
+<div class="notice">{% icon "check" %}<span>Two-step verification is <strong>on</strong>. You'll be asked for a code from your authenticator app each time you sign in.</span></div>
+{% if not user.is_staff_member %}
+<form method="post" class="form-panel" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="action" value="disable">
+  <p>To turn it off, enter a current code.</p>
+  <div class="form-grid">{% include "storefront/partials/field.html" with field=form.code %}</div>
+  <button class="btn btn-outline">Turn Off</button>
+</form>
+{% endif %}
+{% else %}
+{% if user.is_staff_member %}<div class="notice notice-warn">{% icon "alert" %}<span>Staff accounts must turn on two-step verification before using the dashboard.</span></div>{% endif %}
+<div class="mfa-setup form-panel">
+  <ol class="steps">
+    <li><h4>Install an authenticator app</h4><p>For example Google Authenticator, Microsoft Authenticator, 1Password or Authy.</p></li>
+    <li><h4>Scan this code</h4><div class="mfa-qr">{{ qr|safe }}</div><p>Can't scan? Enter this key manually: <code class="mfa-key">{{ secret }}</code></p></li>
+    <li><h4>Enter the 6-digit code</h4>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="enable">
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        <div class="form-grid">{% include "storefront/partials/field.html" with field=form.code %}</div>
+        <div class="form-submit"><button class="btn btn-primary">Turn On</button></div>
+      </form>
+    </li>
+  </ol>
+</div>
+{% endif %}
+{% endblock %}

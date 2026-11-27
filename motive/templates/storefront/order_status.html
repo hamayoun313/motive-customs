@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.number }} | {{ business.business_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="section-tight section-black"><div class="container">
+  {% include "storefront/partials/order_detail.html" %}
+</div></section>
+{% endblock %}

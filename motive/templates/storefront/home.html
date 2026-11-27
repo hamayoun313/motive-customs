@@ -1,0 +1,242 @@
+{% extends "base.html" %}{% load static store %}
+{% block body_class %}page-home{% endblock %}
+{% block content %}
+{% for s in sections %}
+{% if s.kind == "hero" %}
+<section class="hero{% if s.image %} hero--photo{% endif %}">
+  {% if s.image %}
+    <div class="hero-bg" aria-hidden="true"><img src="{{ s.image.url }}" alt="" fetchpriority="high" decoding="async"></div>
+  {% else %}
+  <div class="hero-sweep"></div>
+  <div class="hero-visual" aria-hidden="true">
+    <svg viewBox="0 0 900 420" preserveAspectRatio="xMidYMid meet">
+      <g class="hv-rig">
+        <path class="hv-line hv-draw" pathLength="1000" d="M 90,280 L 95,265 L 118,232 L 145,222 L 260,204 L 278,198 L 332,128 L 348,118 L 556,118 L 582,130 L 650,196 L 668,206 L 712,216 L 745,248 L 745,268 L 733,280 L 662,280 L 652,256 L 612,234 L 572,234 L 532,256 L 522,280 L 338,280 L 328,256 L 288,234 L 248,234 L 208,256 L 198,280 Z"/>
+        <path class="hv-line hv-draw" pathLength="1000" opacity=".7" d="M 262,204 L 300,205 L 640,203 L 668,206"/>
+        <path class="hv-line hv-draw" pathLength="1000" opacity=".5" d="M 300,205 L 348,160 L 556,160 L 600,203"/>
+        <path class="hv-line hv-draw" pathLength="1000" opacity=".4" d="M 460,205 L 450,280"/>
+        <path class="hv-line hv-draw" pathLength="1000" opacity=".8" d="M 298,196 L 316,188 L 318,200 Z"/>
+        <circle class="hv-line hv-draw" pathLength="1000" cx="273" cy="280" r="54"/>
+        <circle class="hv-rim hv-draw" pathLength="1000" cx="273" cy="280" r="29"/>
+        <circle class="hv-line hv-draw" pathLength="1000" cx="592" cy="280" r="54"/>
+        <circle class="hv-rim hv-draw" pathLength="1000" cx="592" cy="280" r="29"/>
+        <g class="hv-mod hv-mod-1"><path class="hv-mod-shape" d="M184,280 L198,250 L234,224 L302,224 L338,250 L352,280"/><path class="hv-mod-shape" d="M508,280 L522,250 L558,224 L626,224 L662,250 L676,280"/></g>
+        <g class="hv-mod hv-mod-2"><circle class="hv-mod-rim" cx="273" cy="280" r="40"/><circle class="hv-mod-rim" cx="592" cy="280" r="40"/>
+          <g class="hv-spokes"><line x1="273" y1="288" x2="273" y2="306"/><line x1="265" y1="283" x2="248" y2="288"/><line x1="268" y1="274" x2="258" y2="259"/><line x1="278" y1="274" x2="288" y2="259"/><line x1="281" y1="283" x2="298" y2="288"/><line x1="592" y1="288" x2="592" y2="306"/><line x1="584" y1="283" x2="567" y2="288"/><line x1="587" y1="274" x2="577" y2="259"/><line x1="597" y1="274" x2="607" y2="259"/><line x1="600" y1="283" x2="617" y2="288"/></g></g>
+        <g class="hv-mod hv-mod-3"><path class="hv-mod-shape" d="M605,100 L675,100 L670,90 L610,90 Z"/><path class="hv-mod-shape" d="M615,98 L618,166"/><path class="hv-mod-shape" d="M662,98 L660,202"/></g>
+        <g class="hv-mod hv-mod-4"><path class="hv-mod-shape" stroke-width="4" d="M121,229 L150,219"/></g>
+      </g>
+    </svg>
+  </div>
+  {% endif %}
+  <div class="container hero-inner">
+    {% if s.eyebrow %}<div class="eyebrow hero-eyebrow">{{ s.eyebrow }}</div>{% endif %}
+    <h1 class="hero-title">{{ s.heading|headline }}</h1>
+    {% if s.subheading %}<p class="hero-line">{{ s.subheading }}</p>{% endif %}
+    {% if s.body_lines %}
+    <div class="hero-ticker" aria-hidden="true">
+      <span class="hero-ticker-label">Now Building</span>
+      <span class="hero-ticker-stack">{% for line in s.body_lines|slice:":4" %}<span class="hero-ticker-item hv-mod-{{ forloop.counter }}">{{ line }}</span>{% endfor %}</span>
+    </div>
+    {% endif %}
+    <div class="hero-actions">
+      {% if s.primary_cta_label %}<a href="{{ s.primary_cta_url }}" class="btn btn-primary">{{ s.primary_cta_label }}</a>{% endif %}
+      {% if s.secondary_cta_label %}<a href="{{ s.secondary_cta_url }}" class="btn btn-outline">{{ s.secondary_cta_label }}</a>{% endif %}
+    </div>
+    <div class="hero-selector">{% include "storefront/partials/vehicle_selector.html" with makes=all_makes suffix="-hero" %}</div>
+  </div>
+  <div class="scroll-cue" aria-hidden="true"><span class="line"></span> Scroll</div>
+</section>
+
+{% elif s.kind == "stats" and s.body_pairs %}
+<section class="stats-bar" aria-label="{{ s.heading|default:'At a glance' }}">
+  <div class="container stats-row">
+    {% for value, label in s.body_pairs %}<div class="stats-item"><span class="stats-num">{{ value }}</span><span class="stats-label">{{ label }}</span></div>{% endfor %}
+  </div>
+</section>
+
+{% elif s.kind == "anycar" %}
+<section class="anycar">
+  <div class="container">
+    <div class="reveal">
+      {% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}
+      <h2>{{ s.heading|headline_accent }}</h2>
+      {% if s.subheading %}<p class="anycar-lead">{{ s.subheading }}</p>{% endif %}
+      <div class="anycar-actions">
+        {% if s.primary_cta_label %}<a href="{{ s.primary_cta_url }}" class="btn btn-primary">{{ s.primary_cta_label }}</a>{% endif %}
+        {% if s.secondary_cta_label %}<a href="{{ s.secondary_cta_url }}" class="btn btn-outline">{{ s.secondary_cta_label }}</a>{% endif %}
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="anycar-brands">{% for line in s.body_lines %}<span{% if forloop.last %} class="more"{% endif %}>{{ line }}</span>{% endfor %}</div>
+    </div>
+  </div>
+</section>
+
+{% elif s.kind == "marquee" and s.body_lines %}
+<div class="marquee-bar" aria-hidden="true"><div class="marquee-track">
+  {% for i in "123" %}{% for line in s.body_lines %}<span><b>{{ line }}</b></span>{% endfor %}{% endfor %}
+</div></div>
+
+{% elif s.kind == "makes" and s.items %}
+<section class="section-tight section-black">
+  <div class="container">
+    <div class="section-head reveal"><div>{% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}<h2>{{ s.heading|default:"Shop by manufacturer" }}</h2></div>{% if s.subheading %}<p>{{ s.subheading }}</p>{% endif %}</div>
+    <div class="make-grid reveal">
+      {% for m in s.items %}<a class="make-tile" href="{% url 'storefront:vehicle_make' m.slug %}">{% if m.logo %}<img src="{{ m.logo.url }}" alt="" loading="lazy">{% endif %}<span>{{ m.name }}</span></a>{% endfor %}
+      <a class="make-tile make-tile--all" href="{% url 'storefront:vehicles' %}"><span>All vehicles {% icon "arrow" %}</span></a>
+    </div>
+  </div>
+</section>
+
+{% elif s.kind == "categories" and s.items %}
+<section class="section section-black">
+  <div class="container">
+    <div class="section-head reveal"><div>{% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}<h2>{{ s.heading|default:"Shop by category" }}</h2></div>{% if s.subheading %}<p>{{ s.subheading }}</p>{% endif %}</div>
+    <div class="cat-grid">
+      {% for c in s.items %}
+      <a class="cat-tile reveal" href="{{ c.get_absolute_url }}">
+        {% if c.image %}<img src="{{ c.image.url }}" alt="" loading="lazy" decoding="async">{% endif %}
+        <span class="cat-shade"></span>
+        <span class="cat-body"><span class="cat-no">{{ forloop.counter|stringformat:"02d" }}</span><span class="cat-name">{{ c.name }}</span></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% elif s.kind == "products" and s.items %}
+<section class="section section-black">
+  <div class="container">
+    <div class="section-head reveal"><div>{% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}<h2>{{ s.heading|default:"Featured parts" }}</h2></div>{% if s.subheading %}<p>{{ s.subheading }}</p>{% endif %}</div>
+    <div class="grid grid-4 product-grid">{% for product in s.items %}{% include "storefront/partials/product_card.html" %}{% endfor %}</div>
+    {% if s.primary_cta_label %}<div class="section-cta"><a href="{{ s.primary_cta_url }}" class="btn btn-outline">{{ s.primary_cta_label }}</a></div>{% endif %}
+  </div>
+</section>
+
+{% elif s.kind == "projects" and s.items %}
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-head reveal"><div>{% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}<h2>{{ s.heading|default:"Latest builds" }}</h2></div>{% if s.subheading %}<p>{{ s.subheading }}</p>{% endif %}</div>
+    <div class="grid grid-3">{% for project in s.items %}{% include "storefront/partials/project_card.html" %}{% endfor %}</div>
+    <div class="section-cta"><a href="{% url 'storefront:builds' %}" class="btn btn-outline">{{ s.primary_cta_label|default:"View all builds" }}</a></div>
+  </div>
+</section>
+
+{% elif s.kind == "before_after" and s.items %}
+{% with project=s.items.0 %}
+<section class="section section-black">
+  <div class="container ba-wrap">
+    <div class="reveal">
+      {% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}
+      <h2 class="ba-title">{{ s.heading|default:"Before & after" }}</h2>
+      <p>{{ s.subheading|default:project.summary }}</p>
+      {% if project.is_sample %}<p class="sample-flag">Sample content for demonstration — not a customer build.</p>{% endif %}
+      <a class="btn btn-outline" href="{{ project.get_absolute_url }}">See the full build</a>
+    </div>
+    {% include "storefront/partials/before_after.html" with before=project.before_images.0 after=project.after_images.0 %}
+  </div>
+</section>
+{% endwith %}
+
+{% elif s.kind == "services" and s.items %}
+<section class="section-tight section-black">
+  <div class="container">
+    <div class="section-head reveal"><div>{% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}<h2>{{ s.heading|default:"What we do" }}</h2></div>{% if s.subheading %}<p>{{ s.subheading }}</p>{% endif %}</div>
+  </div>
+  <div class="service-grid">
+    {% for svc in s.items %}
+    <a class="service-card" href="{{ svc.get_absolute_url }}">
+      {% if svc.hero_image %}<img src="{{ svc.hero_image.url }}" alt="" loading="lazy" decoding="async">{% endif %}
+      <span class="service-card-shade"></span>
+      <span class="service-card-body"><span class="service-card-no">{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ svc.title }}</h3><p>{{ svc.summary|truncatechars:110 }}</p></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% elif s.kind == "story" %}
+<section class="mission">
+  <div class="container reveal">
+    {% if s.eyebrow %}<div class="eyebrow" style="justify-content:center">{{ s.eyebrow }}</div>{% endif %}
+    <h2>{{ s.heading|headline_accent }}</h2>
+    {% if s.body %}<div class="mission-body">{{ s.body|rich }}</div>{% endif %}
+    <div class="mission-actions">
+      {% if s.primary_cta_label %}<a href="{{ s.primary_cta_url }}" class="btn btn-outline">{{ s.primary_cta_label }}</a>{% endif %}
+      {% if s.secondary_cta_label %}<a href="{{ s.secondary_cta_url }}" class="btn btn-primary">{{ s.secondary_cta_label }}</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+{% elif s.kind == "process" and s.body_pairs %}
+<section class="section-tight section-dark">
+  <div class="container">
+    <div class="section-head reveal"><div>{% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}<h2>{{ s.heading }}</h2></div></div>
+    <div class="process-list reveal">
+      {% for title, text in s.body_pairs %}<div class="process-item"><div class="step-no">{{ forloop.counter|stringformat:"02d" }}</div><h4>{{ title }}</h4><p>{{ text }}</p></div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+{% elif s.kind == "trust" and s.body_pairs %}
+<section class="trust-band">
+  <div class="container trust-row">
+    {% for title, text in s.body_pairs %}
+    <div class="trust-item reveal">{% cycle "tool" "shield" "truck" "clock" as ic silent %}{% icon ic %}<div><h4>{{ title }}</h4><p>{{ text }}</p></div></div>
+    {% endfor %}
+  </div>
+</section>
+
+{% elif s.kind == "news" and s.items %}
+<section class="section section-black">
+  <div class="container">
+    <div class="section-head reveal"><div>{% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}<h2>{{ s.heading|default:"Latest news" }}</h2></div></div>
+    <div class="grid grid-3">{% for a in s.items %}{% include "storefront/partials/article_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+
+{% elif s.kind == "testimonials" and s.items %}
+<section class="section section-black">
+  <div class="container">
+    <div class="section-head reveal"><div>{% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}<h2>{{ s.heading|default:"Client word" }}</h2></div></div>
+    <div class="grid grid-3">
+      {% for t in s.items %}<figure class="testi-card reveal"><blockquote><p>“{{ t.quote }}”</p></blockquote><figcaption class="testi-person"><div><div class="testi-name">{{ t.customer_name }}</div>{% if t.vehicle %}<div class="testi-role">{{ t.vehicle }}</div>{% endif %}</div></figcaption></figure>{% endfor %}
+    </div>
+  </div>
+</section>
+
+{% elif s.kind == "contact" %}
+<section class="cta-band">
+  <div class="container reveal">
+    <h2>{{ s.heading|default:"Ready to build something that's actually yours?" }}</h2>
+    {% if s.subheading %}<p>{{ s.subheading }}</p>{% endif %}
+    <div class="cta-actions">
+      <a href="{{ s.primary_cta_url|default:'/quote/' }}" class="btn btn-dark">{{ s.primary_cta_label|default:"Get Your Custom Quote" }}</a>
+      <a href="{{ s.secondary_cta_url|default:'/contact/' }}" class="btn btn-outline">{{ s.secondary_cta_label|default:"Contact The Shop" }}</a>
+    </div>
+    {% if business.phone or business.address_display %}<p class="cta-contact">{% if business.phone %}<a href="tel:{{ business.phone|tel_href }}">{{ business.phone }}</a>{% endif %}{% if business.phone and business.address_display %} · {% endif %}{{ business.address_display }}</p>{% endif %}
+  </div>
+</section>
+
+{% elif s.kind == "newsletter" %}
+<section class="newsletter">
+  <div class="container newsletter-row">
+    <div><div class="eyebrow">{{ s.eyebrow|default:"The Build List" }}</div><h2>{{ s.heading|default:"New parts and builds, first." }}</h2>{% if s.subheading %}<p>{{ s.subheading }}</p>{% endif %}</div>
+    {% include "storefront/partials/newsletter_form.html" %}
+  </div>
+</section>
+
+{% elif s.kind == "text" %}
+<section class="section-tight section-black">
+  <div class="container prose-wrap reveal">
+    {% if s.eyebrow %}<div class="eyebrow">{{ s.eyebrow }}</div>{% endif %}
+    {% if s.heading %}<h2>{{ s.heading }}</h2>{% endif %}
+    <div class="prose">{{ s.body|rich }}</div>
+  </div>
+</section>
+{% endif %}
+{% empty %}
+<section class="page-hero"><div class="container"><h1>Motive Customs</h1><p>The homepage has no visible sections yet. Add them in the dashboard under Content → Homepage.</p></div></section>
+{% endfor %}
+{% endblock %}
+{% block footer_top %}{% endblock %}

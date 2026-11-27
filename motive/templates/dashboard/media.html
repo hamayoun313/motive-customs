@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}{% load store %}
+{% block title %}Media library{% endblock %}
+{% block crumbs %}Content / Media library{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>Media library</h1><p>Uploaded images are checked, stripped of metadata, resized and converted to WebP.</p></div></div>
+<div class="dcard">
+  <h2>Upload</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="dgrid">
+      <div class="dfield wide"><label for="files">Images (up to 30)</label><input id="files" type="file" name="files" accept="image/jpeg,image/png,image/webp,image/gif" multiple></div>
+      <div class="dfield"><label for="folder">Folder</label><input id="folder" name="folder" maxlength="60" list="folders" placeholder="e.g. products, builds">
+        <datalist id="folders">{% for f in folders %}<option value="{{ f }}">{% endfor %}</datalist></div>
+      <div class="dfield"><label for="video_url">…or add a video link</label><input id="video_url" name="video_url" type="url" placeholder="https://www.youtube.com/watch?v=…"></div>
+      <div class="dfield"><label for="video_title">Video title</label><input id="video_title" name="video_title" maxlength="160"></div>
+    </div>
+    <p class="dhelp" style="margin-top:10px">Only upload images Motive Customs owns or has permission to use. Add alt text to each image so it is accessible and searchable.</p>
+    <div class="dactions"><button class="dbtn" type="submit">Upload</button></div>
+  </form>
+</div>
+<form class="dfilters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Title, alt text, filename" aria-label="Search media">
+  <select name="folder" aria-label="Folder"><option value="">All folders</option>{% for f in folders %}<option value="{{ f }}"{% if request.GET.folder == f %} selected{% endif %}>{{ f }}</option>{% endfor %}</select>
+  <label class="small dmuted"><input type="checkbox" name="missing_alt" value="1"{% if request.GET.missing_alt %} checked{% endif %}> Missing alt text</label>
+  <button class="dbtn dbtn-ghost dbtn-sm" type="submit">Filter</button>
+</form>
+<div class="dimg-grid">
+  {% for a in page %}
+  <a class="dimg-card" href="{% url 'dashboard:media_detail' a.pk %}">
+    {% if a.kind == "image" %}<img src="{{ a.thumb_url }}" alt="{{ a.alt_text }}" loading="lazy">{% else %}<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">{% endif %}
+    <div class="body"><span class="cap">{{ a.title|default:a.original_filename|default:a.video_url }}</span>{% if a.kind == "image" and not a.alt_text %}<span class="warn small">No alt text</span>{% endif %}{% if a.kind == "video" %}<span class="small">Video link</span>{% endif %}</div>
+  </a>
+  {% empty %}<p class="dmuted">No media yet.</p>{% endfor %}
+</div>
+{% include "dashboard/_pager.html" %}
+{% endblock %}

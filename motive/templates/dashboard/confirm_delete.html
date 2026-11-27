@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Delete {{ res.label|lower }}{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:resource_list' res.key %}">{{ res.label_plural }}</a> / Delete{% endblock %}
+{% block content %}
+<div class="dcard" style="max-width:560px">
+  <h2>Delete {{ res.label|lower }}?</h2>
+  <p>“{{ obj }}” will be permanently deleted. This can't be undone. If other records still use it, deletion is blocked and you can deactivate it instead.</p>
+  <form method="post" class="dactions">{% csrf_token %}
+    <button class="dbtn dbtn-danger" type="submit">Delete permanently</button>
+    <a class="dbtn dbtn-ghost" href="{{ cancel_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

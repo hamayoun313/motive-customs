@@ -1,0 +1,24 @@
+{% load store %}
+<form class="vehicle-selector{% if compact %} is-compact{% endif %}" action="{{ action|default:'/vehicles/' }}" method="get" data-vehicle-selector>
+  {% if not compact %}<div class="vs-label">{% icon "car" %} <span>Shop by vehicle</span></div>{% endif %}
+  <div class="vs-fields">
+    <label class="sr-only" for="vs-make{{ suffix }}">Manufacturer</label>
+    <select id="vs-make{{ suffix }}" name="make" data-vs="make" required>
+      <option value="">1. Manufacturer</option>
+      {% for m in makes %}<option value="{{ m.slug }}"{% if vehicle.make == m %} selected{% endif %}>{{ m.name }}</option>{% endfor %}
+    </select>
+    <label class="sr-only" for="vs-model{{ suffix }}">Model</label>
+    <select id="vs-model{{ suffix }}" name="model" data-vs="model" data-current="{{ vehicle.model.slug|default:'' }}" {% if not vehicle.make %}disabled{% endif %}>
+      <option value="">2. Model</option>
+    </select>
+    <label class="sr-only" for="vs-year{{ suffix }}">Year</label>
+    <select id="vs-year{{ suffix }}" name="year" data-vs="year" data-current="{{ vehicle.year|default:'' }}" {% if not vehicle.model %}disabled{% endif %}>
+      <option value="">3. Year</option>
+    </select>
+    <label class="sr-only" for="vs-gen{{ suffix }}">Generation / variant</label>
+    <select id="vs-gen{{ suffix }}" name="gen" data-vs="gen" data-current="{{ vehicle.generation.pk|default:'' }}" {% if not vehicle.model %}disabled{% endif %}>
+      <option value="">4. Generation (optional)</option>
+    </select>
+    <button class="btn btn-primary" type="submit">{{ button|default:"Find Parts" }}</button>
+  </div>
+</form>

@@ -1,0 +1,19 @@
+{% autoescape off %}Hi {{ order.first_name }},
+
+Thanks for your order. Your payment has been confirmed.
+
+Order: {{ order.number }}
+
+{% include "emails/_order_lines.txt" %}
+
+{% if order.fulfilment_method == "ship" %}Delivering to:
+{% for line in order.shipping_address_lines %}{{ line }}
+{% endfor %}{% elif order.fulfilment_method == "install" %}Our team will contact you to confirm your fitting appointment{% if order.preferred_install_date %} (you requested {{ order.preferred_install_date|date:"j M Y" }}){% endif %}.{% else %}We'll email you when your order is ready to collect.{% endif %}
+{% if order.items.all|length and order.vehicle_details %}
+Vehicle: {{ order.vehicle_details }}{% endif %}
+
+View your order status any time:
+{{ SITE_URL }}{{ order.get_absolute_url }}
+
+{{ business.business_name }}{% if business.phone %}
+{{ business.phone }}{% endif %}{% endautoescape %}

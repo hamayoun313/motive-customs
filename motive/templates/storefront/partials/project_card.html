@@ -1,0 +1,10 @@
+{% load store %}
+<a class="project-card reveal" href="{{ project.get_absolute_url }}">
+  <span class="project-media">{% if project.cover_url %}<img src="{{ project.cover_url }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
+  <span class="project-body">
+    <span class="product-cat">{{ project.vehicle_name }}{% if project.is_sample %} · Sample{% endif %}</span>
+    <h3>{{ project.title }}</h3>
+    {% if project.summary %}<p>{{ project.summary|truncatechars:110 }}</p>{% endif %}
+    <span class="card-link">View build {% icon "arrow" %}</span>
+  </span>
+</a>

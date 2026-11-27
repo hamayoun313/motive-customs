@@ -1,0 +1,21 @@
+{% load store %}{% with img=product.primary_image %}
+<article class="product-card{% if product.on_sale %} is-sale{% endif %}">
+  <a href="{{ product.get_absolute_url }}" class="product-media{% if img.fit == 'contain' %} pm-contain{% endif %}" tabindex="-1" aria-hidden="true">
+    {% if product.on_sale %}<span class="product-badge">Sale</span>{% elif product.badge %}<span class="product-badge">{{ product.badge }}</span>{% endif %}
+    {% if img %}<img src="{{ img.url }}" alt="{{ img.alt }}" loading="lazy" decoding="async"{% if img.position %} style="object-position:{{ img.position }}"{% endif %}>{% else %}{% icon "car" %}{% endif %}
+  </a>
+  <div class="product-body">
+    <div class="product-cat">{{ product.category.name|default:"Accessory" }}{% if product.fits_any_vehicle %} · Any vehicle{% endif %}</div>
+    <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    {% if product.short_description %}<p>{{ product.short_description|truncatechars:120 }}</p>{% endif %}
+    <div class="product-footer">
+      <span class="product-price">
+        {% if product.current_price is None or product.purchase_type == "quote_only" %}Price on request
+        {% elif product.on_sale %}<s class="price-was">{{ product.price|money }}</s> <span class="price-now">{{ product.sale_price|money }}</span>
+        {% else %}{% if product.has_options %}<small class="from">From</small> {% endif %}{{ product.current_price|money }}{% endif %}
+      </span>
+      <a class="btn btn-sm btn-dark" href="{{ product.get_absolute_url }}">{% if product.is_purchasable_online %}View{% else %}Enquire{% endif %}</a>
+    </div>
+  </div>
+</article>
+{% endwith %}

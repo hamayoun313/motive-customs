@@ -1,0 +1,61 @@
+{% extends "dashboard/base.html" %}{% load store %}
+{% block title %}{% if quote.pk %}Quote {{ quote.number }}{% else %}New quote{% endif %}{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:quotes' %}">Quotes</a> / {% if quote.pk %}{{ quote.number }}{% else %}New{% endif %}{% endblock %}
+{% block content %}
+<div class="dhead">
+  <div>
+    <h1>{% if quote.pk %}Quote {{ quote.number }}{% else %}New quote{% endif %}</h1>
+    {% if quote.pk %}<p><span class="status-pill status-{{ quote.status }}">{{ quote.get_status_display }}</span>
+      {% if quote.sent_at %} · sent {{ quote.sent_at|date:"j M Y" }}{% endif %}{% if quote.responded_at %} · responded {{ quote.responded_at|date:"j M Y" }}{% endif %}
+      {% if quote.enquiry %} · from enquiry <a href="{% url 'dashboard:enquiry' quote.enquiry_id %}">{{ quote.enquiry.reference }}</a>{% endif %}</p>{% endif %}
+  </div>
+  {% if quote.pk %}<div class="dhead-actions">
+    <a class="dbtn dbtn-ghost" href="{{ quote.get_absolute_url }}" target="_blank" rel="noopener">Customer view &nearr;</a>
+    <button class="dbtn dbtn-ghost" type="button" data-copy="{{ site_url }}{{ quote.get_absolute_url }}">Copy link</button>
+  </div>{% endif %}
+</div>
+
+{% if quote.converted_order %}<div class="dnotice">Converted to order <a href="{% url 'dashboard:order' quote.converted_order_id %}">{{ quote.converted_order.number }}</a>.</div>{% endif %}
+
+<form method="post">
+  {% csrf_token %}
+  <fieldset {% if not editable or not can_edit %}disabled{% endif %} style="border:0;padding:0;margin:0;min-width:0">
+  <div class="dcard"><h2>Customer & vehicle</h2>{% include "dashboard/_form.html" %}</div>
+  <div class="dcard"><h2>Line items</h2>
+    <p class="dhelp" style="margin-bottom:12px">Totals are calculated on the server when you save. {% if business.gst_registered %}Prices include GST.{% else %}GST is not shown because the business is not marked as GST-registered.{% endif %}</p>
+    {% include "dashboard/_formset.html" with fs=items add_label="Add line" %}
+    {% if quote.pk %}
+    <dl class="dkv" style="max-width:320px;margin:16px 0 0 auto">
+      <dt>Subtotal</dt><dd class="num">{{ quote.subtotal|money2 }}</dd>
+      <dt><strong>Total</strong></dt><dd class="num"><strong>{{ quote.total|money2 }}</strong></dd>
+      {% if business.gst_registered %}<dt>GST included</dt><dd class="num">{{ quote.tax_total|money2 }}</dd>{% endif %}
+      {% if quote.deposit_amount %}<dt>Deposit</dt><dd class="num">{{ quote.deposit_amount|money2 }}</dd>{% endif %}
+    </dl>
+    {% endif %}
+  </div>
+  </fieldset>
+  {% if can_edit %}
+  <div class="dactions dactions-sticky">
+    {% if editable %}
+      <button class="dbtn dbtn-ghost" type="submit" name="action" value="save">Save draft</button>
+      <button class="dbtn" type="submit" name="action" value="send" data-confirm="Email this quote to {{ quote.customer_email|default:'the customer' }}?">Save & send to customer</button>
+    {% endif %}
+    {% if quote.status == "sent" %}
+      <button class="dbtn dbtn-ghost" type="submit" name="action" value="mark_accepted" formnovalidate data-confirm="Record that the customer accepted this quote (e.g. by phone)?">Mark accepted</button>
+    {% endif %}
+    {% if quote.status == "accepted" and not quote.converted_order_id %}
+      <button class="dbtn" type="submit" name="action" value="convert" formnovalidate data-confirm="Create an unpaid order from this quote? The customer can then pay online.">Convert to order</button>
+    {% endif %}
+    {% if quote.status == "sent" or quote.status == "declined" or quote.status == "expired" %}
+      <button class="dbtn dbtn-ghost" type="submit" name="action" value="reopen" formnovalidate>Reopen as draft</button>
+    {% endif %}
+  </div>
+  {% endif %}
+</form>
+
+{% if email_log %}
+<div class="dcard" style="margin-top:20px"><h2>Emails</h2>
+  {% for m in email_log %}<p class="small">{{ m.subject }} — {{ m.get_status_display }} <span class="dmuted">{{ m.created_at|date:"j M, g:i a" }}</span>{% if m.error %}<br><span class="bad">{{ m.error|truncatechars:160 }}</span>{% endif %}</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

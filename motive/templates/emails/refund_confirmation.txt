@@ -1,0 +1,9 @@
+{% load store %}{% autoescape off %}Hi {{ order.first_name }},
+
+We've processed a refund of {{ refund.amount|money2 }} for order {{ order.number }}.
+
+It's been sent back to your original payment method. Banks usually take 5–10 business days to show it on your statement.
+
+Order status: {{ SITE_URL }}{{ order.get_absolute_url }}
+
+{{ business.business_name }}{% endautoescape %}

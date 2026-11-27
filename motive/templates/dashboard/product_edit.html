@@ -1,0 +1,148 @@
+{% extends "dashboard/base.html" %}{% load store %}
+{% block title %}{% if product.pk %}{{ product.name }}{% else %}New product{% endif %}{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:products' %}">Products</a> / {% if product.pk %}{{ product.sku }}{% else %}New{% endif %}{% endblock %}
+{% block content %}
+<div class="dhead">
+  <div>
+    <h1>{% if product.pk %}{{ product.name }}{% else %}New product{% endif %}</h1>
+    {% if product.pk %}<p><span class="status-pill status-{{ product.status }}">{{ product.get_status_display }}</span>
+      {% if stock %} · {{ stock.on_hand|default:0 }} on hand, {{ stock.reserved|default:0 }} reserved{% endif %}
+      {% if times_ordered %} · ordered {{ times_ordered }} time{{ times_ordered|pluralize }}{% endif %}</p>{% endif %}
+  </div>
+  {% if product.pk %}
+  <div class="dhead-actions">
+    {% if product.is_live %}<a class="dbtn dbtn-ghost" href="{{ product.get_absolute_url }}" target="_blank" rel="noopener">View in shop &nearr;</a>{% endif %}
+    {% if can_edit %}
+    <form method="post" action="{% url 'dashboard:product_duplicate' product.pk %}">{% csrf_token %}<button class="dbtn dbtn-ghost" type="submit">Duplicate</button></form>
+    <form method="post" action="{% url 'dashboard:product_archive' product.pk %}" data-confirm="{% if product.status == 'archived' %}Restore this product as a draft?{% else %}Archive this product? It will disappear from the shop but its order history is kept.{% endif %}">{% csrf_token %}<button class="dbtn dbtn-danger" type="submit">{% if product.status == "archived" %}Restore{% else %}Archive{% endif %}</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<nav class="dsection-nav" aria-label="Sections">{% for key, label in sections %}<a href="#s-{{ key }}">{{ label }}</a>{% endfor %}</nav>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="dash-msg dash-msg-error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+  <fieldset {% if not can_edit %}disabled{% endif %} style="border:0;padding:0;margin:0;min-width:0">
+
+  <section class="dcard" id="s-basics"><h2>Basics</h2>
+    <div class="dgrid">
+      {% include "dashboard/_field.html" with field=form.name %}
+      {% include "dashboard/_field.html" with field=form.sku %}
+      {% include "dashboard/_field.html" with field=form.category %}
+      {% include "dashboard/_field.html" with field=form.brand %}
+      {% include "dashboard/_field.html" with field=form.short_description wide=True %}
+      {% include "dashboard/_field.html" with field=form.description wide=True %}
+      {% include "dashboard/_field.html" with field=form.badge %}
+      {% include "dashboard/_field.html" with field=form.is_featured %}
+      {% include "dashboard/_field.html" with field=form.material %}
+      {% include "dashboard/_field.html" with field=form.colour %}
+      {% include "dashboard/_field.html" with field=form.finish %}
+    </div>
+  </section>
+
+  <section class="dcard" id="s-pricing"><h2>Pricing & purchase type</h2>
+    <div class="dgrid">
+      {% include "dashboard/_field.html" with field=form.purchase_type wide=True %}
+      {% include "dashboard/_field.html" with field=form.price %}
+      {% include "dashboard/_field.html" with field=form.sale_price %}
+      {% if form.cost_price %}{% include "dashboard/_field.html" with field=form.cost_price %}{% endif %}
+      {% include "dashboard/_field.html" with field=form.tax_class %}
+      {% include "dashboard/_field.html" with field=form.lead_time wide=True %}
+    </div>
+    <p class="dhelp" style="margin-top:12px">Prices are in AUD and charged exactly as entered. The checkout always recalculates prices on the server.</p>
+  </section>
+
+  <section class="dcard" id="s-variants"><h2>Options & stock</h2>
+    <div class="dgrid" style="margin-bottom:14px">
+      {% include "dashboard/_field.html" with field=form.track_inventory %}
+    </div>
+    <p class="dhelp" style="margin-bottom:12px">Each option has its own SKU and stock. Leave option price blank to use the product price. A single default option is created automatically if you don't add any. Change existing stock levels from <a href="{% url 'dashboard:inventory' %}?q={{ product.sku|urlencode }}">Inventory</a> so every change is logged.</p>
+    {% include "dashboard/_formset.html" with fs=variants add_label="Add option" %}
+  </section>
+
+  <section class="dcard" id="s-media"><h2>Images & video</h2>
+    {% if images.forms %}
+    <div class="dformset" data-formset data-prefix="{{ images.prefix }}">
+      {{ images.management_form }}
+      <div class="dimg-grid">
+      {% for f in images %}
+        <div class="dimg-card">
+          {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+          <img src="{{ f.instance.asset.thumb_url }}" alt="{{ f.instance.asset.alt_text }}" loading="lazy">
+          <div class="body">
+            {% include "dashboard/_field.html" with field=f.alt_text %}
+            {% include "dashboard/_field.html" with field=f.sort_order %}
+            {% include "dashboard/_field.html" with field=f.fit %}
+            {% include "dashboard/_field.html" with field=f.position %}
+            {% include "dashboard/_field.html" with field=f.variant %}
+            <label class="ddelete">{{ f.DELETE }} Remove from product</label>
+          </div>
+        </div>
+      {% endfor %}
+      </div>
+    </div>
+    {% else %}{{ images.management_form }}<p class="dmuted">No images yet.</p>{% endif %}
+    <div class="dfield wide" style="margin-top:16px"><label for="new_images">Upload images</label>
+      <input id="new_images" type="file" name="new_images" accept="image/jpeg,image/png,image/webp" multiple>
+      <div class="dhelp">JPEG, PNG or WebP, up to 12 at a time. Images are checked, resized and converted to WebP automatically. Only upload photos you own or have permission to use.</div></div>
+    <h3>Videos</h3>
+    {% include "dashboard/_formset.html" with fs=videos add_label="Add video link" %}
+  </section>
+
+  <section class="dcard" id="s-specs"><h2>Specifications</h2>
+    <div class="dgrid" style="margin-bottom:14px">
+      {% include "dashboard/_field.html" with field=form.weight_kg %}
+      {% include "dashboard/_field.html" with field=form.is_oversized %}
+      {% include "dashboard/_field.html" with field=form.length_cm %}
+      {% include "dashboard/_field.html" with field=form.width_cm %}
+      {% include "dashboard/_field.html" with field=form.height_cm %}
+    </div>
+    {% include "dashboard/_formset.html" with fs=specs add_label="Add specification" %}
+  </section>
+
+  <section class="dcard" id="s-fitment"><h2>Vehicle fitment</h2>
+    <div class="dgrid" style="margin-bottom:14px">{% include "dashboard/_field.html" with field=form.fits_any_vehicle %}</div>
+    <p class="dhelp" style="margin-bottom:12px">Only mark fitment as <strong>Verified</strong> once Motive Customs has confirmed the part fits. Unverified fitment is shown to customers as “confirmation required”, and paid orders are flagged for you to check before dispatch.</p>
+    {% include "dashboard/_formset.html" with fs=fitments add_label="Add vehicle" %}
+  </section>
+
+  <section class="dcard" id="s-info"><h2>Install, warranty & shipping</h2>
+    <div class="dnotice">Only enter warranty terms the owner has approved. Don't describe terms that limit customers' rights under the Australian Consumer Law.</div>
+    <div class="dgrid">
+      {% include "dashboard/_field.html" with field=form.installation_info wide=True %}
+      {% include "dashboard/_field.html" with field=form.warranty_info wide=True %}
+      {% include "dashboard/_field.html" with field=form.shipping_info wide=True %}
+    </div>
+  </section>
+
+  <section class="dcard" id="s-seo"><h2>Search & SEO</h2>
+    <div class="dgrid">
+      {% include "dashboard/_field.html" with field=form.slug wide=True %}
+      {% include "dashboard/_field.html" with field=form.seo_title %}
+      {% include "dashboard/_field.html" with field=form.seo_description %}
+    </div>
+  </section>
+
+  <section class="dcard" id="s-related"><h2>Related products</h2>
+    {% include "dashboard/_field.html" with field=form.related_products wide=True %}
+  </section>
+
+  <section class="dcard" id="s-status"><h2>Publishing</h2>
+    <div class="dgrid">
+      {% include "dashboard/_field.html" with field=form.status %}
+      {% include "dashboard/_field.html" with field=form.published_at %}
+    </div>
+  </section>
+  </fieldset>
+
+  {% if can_edit %}
+  <div class="dactions dactions-sticky">
+    <button class="dbtn" type="submit">Save product</button>
+    <a class="dbtn dbtn-ghost" href="{% url 'dashboard:products' %}">Cancel</a>
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

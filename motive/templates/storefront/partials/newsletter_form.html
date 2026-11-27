@@ -1,0 +1,11 @@
+<form class="newsletter-form" method="post" action="{% url 'storefront:newsletter' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.path }}">
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="nl-row">
+    <label class="sr-only" for="nl-email">Email</label>
+    <input id="nl-email" type="email" name="email" placeholder="Your email" required autocomplete="email">
+    <button class="btn btn-primary" type="submit">Join</button>
+  </div>
+  <label class="check-row"><input type="checkbox" name="consent" required> I agree to receive occasional emails from Motive Customs. Unsubscribe any time.</label>
+</form>

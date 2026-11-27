@@ -1,0 +1,61 @@
+{% load store %}
+<div class="order-detail">
+  <div class="order-head">
+    <div>
+      <div class="eyebrow">Order {{ order.number }}</div>
+      <h1 class="h-sub">{{ order.get_status_display }}</h1>
+      <p class="muted">Placed {{ order.placed_at|date:"j M Y, g:i a" }}</p>
+    </div>
+    <div class="order-badges">
+      <span class="status-pill status-{{ order.payment_status }}">Payment: {{ order.get_payment_status_display }}</span>
+      <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+    </div>
+  </div>
+
+  {% if order.status == "pending_payment" and not order.is_paid %}
+  <div class="notice notice-warn">{% icon "alert" %}<span>This order hasn't been paid yet.
+    <form method="post" action="{% url 'storefront:order_pay' order.public_token %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm btn-primary">Pay Securely Now</button></form></span></div>
+  {% endif %}
+
+  <div class="order-grid">
+    <div>
+      <h2 class="h-small">Items</h2>
+      <ul class="summary-lines">
+        {% for i in order.items.all %}
+        <li><span class="summary-thumb">{% if i.image_url %}<img src="{{ i.image_url }}" alt="">{% endif %}<span class="summary-qty">{{ i.quantity }}</span></span>
+          <span class="summary-name">{{ i.product_name }}{% if i.variant_name %}<small>{{ i.variant_name }}</small>{% endif %}{% if i.vehicle_note %}<small>Vehicle: {{ i.vehicle_note }}</small>{% endif %}{% if i.fitment_confirmation_required %}<small class="warn">Fitment to be confirmed by our team</small>{% endif %}</span>
+          <span>{{ i.line_subtotal|money2 }}</span></li>
+        {% endfor %}
+      </ul>
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd>{{ order.subtotal|money2 }}</dd></div>
+        {% if order.discount_total %}<div class="discount"><dt>Discount{% if order.discount_code %} ({{ order.discount_code }}){% endif %}</dt><dd>−{{ order.discount_total|money2 }}</dd></div>{% endif %}
+        <div><dt>{{ order.shipping_method_name|default:"Delivery" }}</dt><dd>{% if order.shipping_total %}{{ order.shipping_total|money2 }}{% else %}Free{% endif %}</dd></div>
+        <div class="grand"><dt>Total</dt><dd>{{ order.total|money2 }} <small>{{ order.currency }}</small></dd></div>
+        {% if order.gst_registered %}<div class="tax"><dt>Includes GST</dt><dd>{{ order.tax_total|money2 }}</dd></div>{% endif %}
+        {% if order.refunded_total %}<div class="discount"><dt>Refunded</dt><dd>−{{ order.refunded_total|money2 }}</dd></div>{% endif %}
+      </dl>
+    </div>
+    <div>
+      {% if order.shipping_address_lines %}
+      <h2 class="h-small">Delivery address</h2>
+      <address>{% for line in order.shipping_address_lines %}{{ line }}<br>{% endfor %}</address>
+      {% else %}
+      <h2 class="h-small">Fulfilment</h2>
+      <p>{{ order.get_fulfilment_method_display }}{% if business.address_display and order.fulfilment_method != "ship" %} — {{ business.address_display }}{% endif %}</p>
+      {% endif %}
+      {% if order.vehicle_details %}<h2 class="h-small">Vehicle</h2><p>{{ order.vehicle_details }}</p>{% endif %}
+      {% if order.preferred_install_date %}<p class="muted">Requested fitting date: {{ order.preferred_install_date|date:"j M Y" }} (to be confirmed)</p>{% endif %}
+      {% for s in order.shipments.all %}
+      <h2 class="h-small">Shipment</h2>
+      <p>{{ s.carrier }}{% if s.tracking_number %} · {{ s.tracking_number }}{% endif %}<br><span class="muted">Shipped {{ s.shipped_at|date:"j M Y" }}</span></p>
+      {% if s.tracking_url %}<a class="btn btn-sm btn-outline" href="{{ s.tracking_url }}" target="_blank" rel="noopener noreferrer">Track Parcel</a>{% endif %}
+      {% endfor %}
+      {% if events %}
+      <h2 class="h-small">Updates</h2>
+      <ol class="timeline">{% for e in events %}<li><time>{{ e.created_at|date:"j M, g:i a" }}</time><span>{{ e.message }}</span></li>{% endfor %}</ol>
+      {% endif %}
+    </div>
+  </div>
+  <p class="fine-print">Questions about this order? <a href="{% url 'storefront:contact' %}">Contact us</a> and quote {{ order.number }}.</p>
+</div>

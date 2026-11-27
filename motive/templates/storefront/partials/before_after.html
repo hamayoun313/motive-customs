@@ -1,0 +1,10 @@
+{% if before and after %}
+<figure class="ba-slider reveal" data-ba style="--pos:50%">
+  <img class="ba-after" src="{{ after.asset.url }}" alt="After: {{ after.asset.alt_text|default:'completed build' }}" loading="lazy">
+  <div class="ba-before-wrap"><img class="ba-before" src="{{ before.asset.url }}" alt="Before: {{ before.asset.alt_text|default:'original vehicle' }}" loading="lazy"></div>
+  <span class="ba-tag ba-tag-l">Before</span><span class="ba-tag ba-tag-r">After</span>
+  <span class="ba-handle" aria-hidden="true"></span>
+  <label class="sr-only" for="ba-range-{{ before.pk }}">Drag to compare before and after</label>
+  <input class="ba-range" id="ba-range-{{ before.pk }}" type="range" min="0" max="100" value="50" data-ba-range>
+</figure>
+{% endif %}

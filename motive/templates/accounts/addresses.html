@@ -1,0 +1,19 @@
+{% extends "accounts/_layout.html" %}
+{% block title %}Addresses | {{ business.business_name }}{% endblock %}
+{% block account %}
+<div class="account-head"><h1 class="h-sub">Addresses</h1><a class="btn btn-sm btn-primary" href="{% url 'accounts:address_new' %}">Add Address</a></div>
+<div class="account-list">
+{% for a in addresses %}
+  <div class="account-item">
+    <div><strong>{{ a.label|default:a.full_name }}</strong>{% if a.is_default %} <span class="badge">Default</span>{% endif %}
+      <p>{{ a.full_name }}{% if a.company %}, {{ a.company }}{% endif %}<br>{{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}<br>{{ a.suburb }} {{ a.state }} {{ a.postcode }}</p></div>
+    <div class="account-item-actions">
+      <a class="btn btn-sm btn-outline" href="{% url 'accounts:address_edit' a.pk %}">Edit</a>
+      <form method="post" action="{% url 'accounts:address_delete' a.pk %}">{% csrf_token %}<button class="link-btn">Remove</button></form>
+    </div>
+  </div>
+{% empty %}
+  <div class="empty-state"><p>No saved addresses. We'll offer to save one at checkout.</p></div>
+{% endfor %}
+</div>
+{% endblock %}

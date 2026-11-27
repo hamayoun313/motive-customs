@@ -1,0 +1,80 @@
+{% extends "dashboard/base.html" %}{% load store humanize %}
+{% block title %}Overview{% endblock %}
+{% block crumbs %}Overview{% endblock %}
+{% block content %}
+<div class="dhead">
+  <div><h1>Good to see you, {{ user.first_name|default:user.email }}</h1>
+    <p>{% now "l j F Y" %} · Figures below come only from real orders and enquiries recorded in this system.</p></div>
+  <div class="dhead-actions">
+    {% if "products.edit" in perms_codes %}<a class="dbtn" href="{% url 'dashboard:product_new' %}">+ New product</a>{% endif %}
+    {% if "quotes.edit" in perms_codes %}<a class="dbtn dbtn-ghost" href="{% url 'dashboard:quote_new' %}">+ New quote</a>{% endif %}
+  </div>
+</div>
+
+{% if not business.tax_settings_confirmed and "settings.edit" in perms_codes %}
+<div class="dnotice"><strong>Action needed:</strong> GST and business details have not been confirmed by the owner yet. Invoices will not be labelled as tax invoices until GST registration and ABN are confirmed in <a href="{% url 'dashboard:settings' %}">Settings</a>.</div>
+{% endif %}
+
+<div class="dstats">
+  {% if "orders.view" in perms_codes %}
+  <a class="dstat{% if ops.to_fulfil %} alert{% endif %}" href="{% url 'dashboard:orders' %}?status=payment_confirmed"><div class="k">To fulfil</div><div class="v">{{ ops.to_fulfil }}</div><div class="s">Paid orders awaiting action</div></a>
+  {% if ops.unconfirmed_fitment_orders %}<a class="dstat alert" href="{% url 'dashboard:orders' %}"><div class="k">Fitment to confirm</div><div class="v">{{ ops.unconfirmed_fitment_orders }}</div><div class="s">Paid orders with unverified fitment</div></a>{% endif %}
+  {% endif %}
+  {% if "quotes.view" in perms_codes %}
+  <a class="dstat{% if ops.new_enquiries %} alert{% endif %}" href="{% url 'dashboard:enquiries' %}"><div class="k">New enquiries</div><div class="v">{{ ops.new_enquiries }}</div><div class="s">{{ ops.open_enquiries }} open in pipeline</div></a>
+  {% endif %}
+  {% if "inventory.view" in perms_codes %}
+  <a class="dstat{% if ops.low_stock %} alert{% endif %}" href="{% url 'dashboard:inventory' %}?state=low"><div class="k">Low stock</div><div class="v">{{ ops.low_stock }}</div><div class="s">{{ ops.awaiting_stock }} order{{ ops.awaiting_stock|pluralize }} awaiting stock</div></a>
+  {% endif %}
+  {% if "products.view" in perms_codes %}
+  <a class="dstat" href="{% url 'dashboard:products' %}?status=draft"><div class="k">Draft products</div><div class="v">{{ ops.drafts }}</div><div class="s">Not visible in the shop</div></a>
+  {% endif %}
+</div>
+
+{% if month %}
+<div class="dstats">
+  <div class="dstat"><div class="k">Sales today</div><div class="v">{{ today.gross|money }}</div><div class="s">{{ today.orders }} paid order{{ today.orders|pluralize }}</div></div>
+  <div class="dstat"><div class="k">Sales · 30 days</div><div class="v">{{ month.gross|money }}</div><div class="s">{{ month.orders }} paid order{{ month.orders|pluralize }}</div></div>
+  <div class="dstat"><div class="k">Average order · 30 days</div><div class="v">{{ month.aov|money }}</div><div class="s">Refunded {{ month.refunded|money }}</div></div>
+</div>
+<div class="dcard">
+  <h2>Paid sales — last 30 days</h2>
+  {% if month.orders %}
+  <svg class="dchart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Daily paid sales for the last 30 days">
+    {% for b in chart.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}"><title>{{ b.label }}: {{ b.value|money2 }} ({{ b.n }} order{{ b.n|pluralize }})</title></rect>{% endfor %}
+  </svg>
+  {% else %}<p class="dmuted">No paid orders in the last 30 days yet.</p>{% endif %}
+</div>
+{% endif %}
+
+<div class="dcols-even">
+  {% if recent_orders is not None %}
+  <div class="dcard">
+    <h2>Recent orders</h2>
+    {% if recent_orders %}
+    <div class="dtable-wrap"><table class="dtable"><tbody>
+      {% for o in recent_orders %}
+      <tr><td><a class="rowlink" href="{% url 'dashboard:order' o.pk %}">{{ o.number }}</a><div class="dmuted small">{{ o.customer_name }}</div></td>
+        <td><span class="status-pill status-{{ o.payment_status }}">{{ o.get_payment_status_display }}</span></td>
+        <td class="num">{{ o.total|money2 }}<div class="dmuted small">{{ o.placed_at|naturaltime }}</div></td></tr>
+      {% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="dmuted">No orders yet.</p>{% endif %}
+  </div>
+  {% endif %}
+  {% if recent_enquiries is not None %}
+  <div class="dcard">
+    <h2>Latest enquiries</h2>
+    {% if recent_enquiries %}
+    <div class="dtable-wrap"><table class="dtable"><tbody>
+      {% for e in recent_enquiries %}
+      <tr><td><a class="rowlink" href="{% url 'dashboard:enquiry' e.pk %}">{{ e.name }}</a><div class="dmuted small">{{ e.get_kind_display }} · {{ e.reference }}</div></td>
+        <td><span class="status-pill">{{ e.get_status_display }}</span></td>
+        <td class="num dmuted small">{{ e.created_at|naturaltime }}</td></tr>
+      {% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="dmuted">No enquiries yet.</p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

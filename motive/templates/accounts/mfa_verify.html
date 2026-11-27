@@ -1,0 +1,13 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Two-Step Verification | {{ business.business_name }}{% endblock %}
+{% block panel %}
+<div class="eyebrow">Two-Step Verification</div>
+<h1 class="h-sub">Enter your code</h1>
+<p>Open your authenticator app and enter the 6-digit code for Motive Customs.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="form-grid one">{% include "storefront/partials/field.html" with field=form.code full=True %}</div>
+  <div class="form-submit"><button class="btn btn-primary btn-block">Verify</button></div>
+</form>
+<p class="form-note">Lost access to your authenticator? Ask the business owner to reset two-step verification for your account.</p>
+{% endblock %}

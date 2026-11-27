@@ -1,0 +1,27 @@
+{% extends "accounts/_layout.html" %}
+{% block title %}Profile | {{ business.business_name }}{% endblock %}
+{% block account %}
+<h1 class="h-sub">Profile</h1>
+<form method="post" class="form-panel" novalidate>
+  {% csrf_token %}
+  <p class="muted">Signed in as <strong>{{ user.email }}</strong>{% if user.email_verified %} · verified{% endif %}</p>
+  <div class="form-grid">
+    {% include "storefront/partials/field.html" with field=form.first_name %}
+    {% include "storefront/partials/field.html" with field=form.last_name %}
+    {% include "storefront/partials/field.html" with field=form.phone full=True %}
+  </div>
+  <label class="check">{{ form.marketing_consent }} <span>{{ form.marketing_consent.label }}</span></label>
+  <button class="btn btn-primary" name="save_profile" value="1">Save Profile</button>
+</form>
+<h2 class="h-small">Change password</h2>
+<form method="post" class="form-panel" novalidate>
+  {% csrf_token %}
+  <div class="form-grid">
+    {% include "storefront/partials/field.html" with field=pw_form.old_password full=True %}
+    {% include "storefront/partials/field.html" with field=pw_form.new_password1 %}
+    {% include "storefront/partials/field.html" with field=pw_form.new_password2 %}
+  </div>
+  <button class="btn btn-outline" name="change_password" value="1">Change Password</button>
+</form>
+<p class="fine-print">Want your account or personal information deleted? <a href="{% url 'storefront:contact' %}">Contact us</a> and we'll action it, keeping only the records we're legally required to retain (such as tax invoices).</p>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}{% load humanize %}
+{% block title %}Enquiries{% endblock %}
+{% block crumbs %}Leads / Enquiries{% endblock %}
+{% block content %}
+<div class="dhead">
+  <div><h1>Enquiries</h1><p>Quote requests, custom build requests and contact messages from the website.</p></div>
+  <div class="dhead-actions">
+    <a class="dbtn dbtn-sm {% if view != 'board' %}dbtn-ghost{% endif %}" href="?view=board">Pipeline</a>
+    <a class="dbtn dbtn-sm {% if view == 'board' %}dbtn-ghost{% endif %}" href="?view=list">List</a>
+  </div>
+</div>
+<form class="dfilters" method="get">
+  <input type="hidden" name="view" value="{{ view }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Name, email, reference, vehicle" aria-label="Search enquiries">
+  <select name="kind" aria-label="Type"><option value="">All types</option>{% for v, l in kinds %}<option value="{{ v }}"{% if request.GET.kind == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  {% if view != "board" %}<select name="status" aria-label="Status"><option value="">Any status</option>{% for v, l in statuses %}<option value="{{ v }}"{% if request.GET.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}
+  <label class="small dmuted"><input type="checkbox" name="mine" value="1"{% if request.GET.mine %} checked{% endif %}> Assigned to me</label>
+  <button class="dbtn dbtn-ghost dbtn-sm" type="submit">Filter</button>
+</form>
+{% if view == "board" %}
+<div class="dboard">
+  {% for col in columns %}
+  <div class="dcol"><h3>{{ col.label }} <span>{{ col.count }}</span></h3>
+    {% for e in col.items %}
+      <a class="dcard-mini" href="{% url 'dashboard:enquiry' e.pk %}"><strong>{{ e.name }}</strong>
+        <span>{{ e.get_kind_display }}{% if e.vehicle_make %} · {{ e.vehicle_year }} {{ e.vehicle_make }} {{ e.vehicle_model }}{% endif %}</span>
+        <span>{{ e.service_label|default:e.subject|truncatechars:40 }}</span>
+        <span>{{ e.created_at|naturaltime }}{% if e.assigned_to %} · {{ e.assigned_to.first_name }}{% endif %}{% if e.n_files %} · {{ e.n_files }} photo{{ e.n_files|pluralize }}{% endif %}</span></a>
+    {% empty %}<p class="dmuted small">None</p>{% endfor %}
+    {% if col.count > 25 %}<a class="small dmuted" href="?view=list&status={{ col.code }}">See all {{ col.count }} &rarr;</a>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="dtable-wrap"><table class="dtable">
+  <thead><tr><th>Ref</th><th>From</th><th>Type</th><th>Vehicle</th><th>Status</th><th>Assigned</th><th>Received</th></tr></thead>
+  <tbody>{% for e in page %}
+    <tr><td><a class="rowlink mono" href="{% url 'dashboard:enquiry' e.pk %}">{{ e.reference }}</a></td><td>{{ e.name }}<div class="dmuted small">{{ e.email }}</div></td>
+      <td class="small">{{ e.get_kind_display }}</td><td class="small">{{ e.vehicle_year }} {{ e.vehicle_make }} {{ e.vehicle_model }}</td>
+      <td><span class="status-pill">{{ e.get_status_display }}</span></td><td class="small">{{ e.assigned_to.full_name|default:"—" }}</td><td class="small">{{ e.created_at|date:"j M Y" }}</td></tr>
+  {% empty %}<tr><td colspan="7" class="dtable-empty">No enquiries found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "dashboard/_pager.html" %}
+{% endif %}
+{% endblock %}

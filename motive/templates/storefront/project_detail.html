@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}{{ project.seo_title|default:project.title }} | {{ business.business_name }}{% endblock %}
+{% block meta_description %}{{ project.seo_description|default:project.summary|truncatechars:160 }}{% endblock %}
+{% block og_image %}{% if project.cover_url %}{% if project.cover_url|slice:":1" == "/" %}{{ SITE_URL }}{% endif %}{{ project.cover_url }}{% endif %}{% endblock %}
+{% block content %}
+<section class="service-hero project-hero">
+  {% if project.cover_url %}<img class="service-hero-img" src="{{ project.cover_url }}" alt="" fetchpriority="high">{% endif %}
+  <div class="service-hero-shade"></div>
+  <div class="container service-hero-inner">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="{% url 'storefront:builds' %}">Builds</a><span class="sep">/</span><span aria-current="page">{{ project.title }}</span></nav>
+    <div class="eyebrow">{{ project.vehicle_name }}</div>
+    <h1>{{ project.title }}</h1>
+    {% if project.summary %}<p>{{ project.summary }}</p>{% endif %}
+    {% if project.is_sample %}<p class="sample-flag">Sample content for demonstration — not a Motive Customs customer build.</p>{% endif %}
+  </div>
+</section>
+<section class="section section-black">
+  <div class="container service-detail-grid">
+    <div class="reveal">
+      {% include "storefront/partials/before_after.html" with before=project.before_images.0 after=project.after_images.0 %}
+      <div class="prose">{{ project.description|rich }}</div>
+      {% if project.embed_url %}<div class="pdp-video"><iframe src="{{ project.embed_url }}" title="{{ project.title }} video" loading="lazy" allowfullscreen></iframe></div>{% endif %}
+    </div>
+    <aside class="service-facts reveal">
+      <h2>Build sheet</h2>
+      <dl class="spec-list">
+        <div><dt>Vehicle</dt><dd>{{ project.vehicle_name }}</dd></div>
+        {% if project.completed_on %}<div><dt>Completed</dt><dd>{{ project.completed_on|date:"F Y" }}</dd></div>{% endif %}
+        {% if services %}<div><dt>Services</dt><dd>{% for s in services %}<a href="{{ s.get_absolute_url }}">{{ s.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+      </dl>
+      <a class="btn btn-primary btn-block" href="{% url 'storefront:quote' %}?product={{ project.title|urlencode }}">Build Something Like This</a>
+    </aside>
+  </div>
+</section>
+{% if project.gallery_images %}
+<section class="section-tight section-dark"><div class="container"><div class="gallery-grid" data-gallery-lightbox>
+  {% for img in project.gallery_images %}<button type="button" class="visual gallery-item" data-lightbox-src="{{ img.asset.original_url }}"><img class="visual-photo" src="{{ img.asset.url }}" alt="{{ img.asset.alt_text|default:project.title }}" loading="lazy"></button>{% endfor %}
+</div></div></section>
+{% endif %}
+{% if products %}
+<section class="section-tight section-black"><div class="container">
+  <div class="section-head"><div><div class="eyebrow">Installed On This Build</div><h2>Parts used</h2></div></div>
+  <div class="grid grid-4 product-grid">{% for product in products %}{% include "storefront/partials/product_card.html" %}{% endfor %}</div>
+</div></section>
+{% endif %}
+<div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="icon-btn lightbox-close" data-lightbox-close aria-label="Close">{% icon "x" %}</button>
+  <img alt="" data-lightbox-img>
+</div>
+{% endblock %}

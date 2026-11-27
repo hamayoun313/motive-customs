@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+media/
+.test-media/
+staticfiles/
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store

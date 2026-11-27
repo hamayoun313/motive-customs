@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}Frequently Asked Questions | {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">FAQ</span></nav>
+    <h1>Questions, answered.</h1>
+  </div>
+</section>
+<section class="section-tight section-black">
+  <div class="container prose-wrap">
+    {% for group, items in groups.items %}
+      <h2 class="faq-group">{{ group }}</h2>
+      <div class="faq-list">{% for f in items %}<details class="faq-item"><summary>{{ f.question }}</summary><div class="prose">{{ f.answer|rich }}</div></details>{% endfor %}</div>
+    {% empty %}
+      <div class="empty-state"><h3>No FAQs yet.</h3><p>Have a question? We're happy to help.</p><a class="btn btn-primary" href="{% url 'storefront:contact' %}">Contact Us</a></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

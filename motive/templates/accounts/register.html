@@ -1,0 +1,25 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Create Account | {{ business.business_name }}{% endblock %}
+{% block panel %}
+<div class="eyebrow">My Account</div>
+<h1 class="h-sub">Create an account</h1>
+<p>Track orders, save your vehicles and keep a wishlist.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  {% if form.non_field_errors %}<div class="form-error show" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="form-grid">
+    {% include "storefront/partials/field.html" with field=form.first_name %}
+    {% include "storefront/partials/field.html" with field=form.last_name %}
+    {% include "storefront/partials/field.html" with field=form.email full=True %}
+    {% include "storefront/partials/field.html" with field=form.phone full=True %}
+    {% include "storefront/partials/field.html" with field=form.password1 %}
+    {% include "storefront/partials/field.html" with field=form.password2 %}
+  </div>
+  <label class="check">{{ form.marketing_consent }} <span>{{ form.marketing_consent.label }}</span></label>
+  <div class="form-submit"><button class="btn btn-primary btn-block" data-loading-text="Creating…">Create Account</button></div>
+  <p class="form-note">See our <a href="{% url 'storefront:privacy' %}">privacy policy</a> for how we handle your details.</p>
+</form>
+<p class="form-note">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+{% endblock %}

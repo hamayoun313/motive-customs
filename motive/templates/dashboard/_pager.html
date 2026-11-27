@@ -1,0 +1,7 @@
+{% load store %}{% if page.paginator.num_pages > 1 %}
+<nav class="dpager" aria-label="Pagination">
+  {% if page.has_previous %}<a href="{% query_with page=page.previous_page_number %}">&larr; Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} total</span>
+  {% if page.has_next %}<a href="{% query_with page=page.next_page_number %}">Next &rarr;</a>{% endif %}
+</nav>
+{% elif page.paginator.count %}<p class="dmuted small">{{ page.paginator.count }} total</p>{% endif %}

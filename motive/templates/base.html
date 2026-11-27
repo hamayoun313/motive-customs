@@ -1,0 +1,129 @@
+{% load static store %}<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ business.business_name }} | Premium Automotive Customisation{% endblock %}</title>
+<meta name="description" content="{% block meta_description %}{{ business.business_name }} — custom body kits, lighting, decals, exhausts and caliper painting. Supplied and installed in Dandenong, VIC.{% endblock %}">
+{% block robots %}{% if ENVIRONMENT == "staging" %}<meta name="robots" content="noindex, nofollow">{% endif %}{% endblock %}
+<link rel="canonical" href="{% block canonical %}{{ SITE_URL }}{{ request.path }}{% endblock %}">
+<meta property="og:site_name" content="{{ business.business_name }}">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:title" content="{% block og_title %}{{ business.business_name }}{% endblock %}">
+<meta property="og:description" content="{% block og_description %}Premium automotive customisation — supplied and installed in-house.{% endblock %}">
+<meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+<meta property="og:image" content="{% block og_image %}{{ SITE_URL }}{% static 'images/logo.jpg' %}{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="{% static 'images/logo.jpg' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/store.css' %}">
+{% block structured_data %}{% organisation_jsonld %}{% endblock %}
+{% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}{% if announcement %} has-sale-bar{% endif %}">
+<a class="skip-link" href="#main">Skip to content</a>
+{% if announcement %}
+  {% if announcement.link %}<a class="sale-bar" href="{{ announcement.link }}">{% else %}<div class="sale-bar">{% endif %}
+    <span class="sale-bar-dot"></span><span>{{ announcement.text }}</span>
+    {% if announcement.link %}<span class="sale-bar-cta">{{ announcement.link_label|default:"Shop now" }} &rarr;</span></a>{% else %}</div>{% endif %}
+{% endif %}
+
+<header class="site-header">
+  <div class="container nav-row">
+    <a href="{% url 'storefront:home' %}" class="brand"><img src="{% static 'images/logo.jpg' %}" alt="" width="40" height="40"> MOTIVE <span>CUSTOMS</span></a>
+    <nav class="nav-links" aria-label="Main">
+      {% for link in nav_header %}
+        <a href="{{ link.url }}"{% if link.open_in_new_tab %} target="_blank" rel="noopener"{% endif %}{% if link.url|is_active:request.path %} class="active" aria-current="page"{% endif %}>{{ link.label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="nav-cta">
+      <button class="icon-btn" data-search-open aria-label="Search">{% icon "search" %}</button>
+      <a class="icon-btn" href="{% if user.is_authenticated %}{% url 'accounts:overview' %}{% else %}{% url 'accounts:login' %}{% endif %}" aria-label="Account">{% icon "user" %}</a>
+      <a class="icon-btn cart-btn" href="{% url 'storefront:cart' %}" data-cart-open aria-label="Cart">{% icon "bag" %}<span class="cart-count" data-cart-count{% if not cart_count %} hidden{% endif %}>{{ cart_count }}</span></a>
+      <a href="{% url 'storefront:quote' %}" class="btn btn-primary btn-sm nav-quote">Get A Quote</a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <button class="mobile-close" aria-label="Close menu">&times;</button>
+  {% for link in nav_header %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
+  <a href="{% if user.is_authenticated %}{% url 'accounts:overview' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% if user.is_authenticated %}My Account{% else %}Sign In{% endif %}</a>
+  <a href="{% url 'storefront:quote' %}" class="btn btn-primary">Get A Quote</a>
+</div>
+
+<div class="search-overlay" data-search-overlay hidden>
+  <div class="container">
+    <form action="{% url 'storefront:search' %}" method="get" role="search" class="search-form" autocomplete="off">
+      <label for="site-search" class="sr-only">Search products</label>
+      <input id="site-search" type="search" name="q" placeholder="Search parts, SKU, vehicle — e.g. W205 grille" data-search-input>
+      <button class="btn btn-primary" type="submit">Search</button>
+      <button class="icon-btn" type="button" data-search-close aria-label="Close search">&times;</button>
+    </form>
+    <div class="search-suggest" data-search-suggest></div>
+  </div>
+</div>
+
+{% if messages %}
+<div class="toast-stack" role="status" aria-live="polite">
+  {% for message in messages %}<div class="toast toast-{{ message.tags }}">{{ message }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    {% block footer_top %}
+    <div class="footer-top reveal">
+      <div class="eyebrow" style="justify-content:center;">Start Your Build</div>
+      <h2>Let's build your next vehicle.</h2>
+      <p>From a single upgrade to a full transformation — get in touch and we'll take it from there.</p>
+      <a href="{% url 'storefront:quote' %}" class="btn btn-primary">Request A Quote</a>
+    </div>
+    {% endblock %}
+    <div class="footer-cols">
+      <div class="footer-brand">
+        <a href="{% url 'storefront:home' %}" class="brand"><img src="{% static 'images/logo.jpg' %}" alt="" width="40" height="40"> MOTIVE <span>CUSTOMS</span></a>
+        <p>{{ business.footer_blurb|default:"Premium automotive customisation — lighting, body kits, decals & graphics, exhausts and brake caliper painting, supplied and installed in-house." }}</p>
+        <div class="footer-social">
+          {% if business.instagram_url %}<a href="{{ business.instagram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">{% icon "instagram" %}</a>{% endif %}
+          {% if business.facebook_url %}<a href="{{ business.facebook_url }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">{% icon "facebook" %}</a>{% endif %}
+          {% if business.tiktok_url %}<a href="{{ business.tiktok_url }}" target="_blank" rel="noopener noreferrer" aria-label="TikTok">{% icon "tiktok" %}</a>{% endif %}
+        </div>
+      </div>
+      {% for col in footer_columns %}
+      <div class="footer-col">
+        <h5>{{ col.title }}</h5>
+        <ul>{% for link in col.links %}<li><a href="{{ link.url }}"{% if link.open_in_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ link.label }}</a></li>{% endfor %}</ul>
+      </div>
+      {% endfor %}
+      <div class="footer-col">
+        <h5>Contact</h5>
+        <ul>
+          {% if business.phone %}<li><a href="tel:{{ business.phone|tel_href }}">{{ business.phone }}</a></li>{% endif %}
+          {% if business.email %}<li><a href="mailto:{{ business.email }}">{{ business.email }}</a></li>{% endif %}
+          {% if business.address_display %}<li><a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ business.address_display|urlencode }}" target="_blank" rel="noopener noreferrer">Get Directions</a></li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; {% now "Y" %} {{ business.legal_name|default:business.business_name }}{% if business.abn %} · ABN {{ business.abn }}{% endif %}. All rights reserved.</span>
+      <span>{{ business.tagline|default:"Built for drivers who don't settle." }}</span>
+    </div>
+  </div>
+</footer>
+
+{% include "storefront/partials/cart_drawer.html" %}
+<script src="{% static 'js/main.js' %}" defer></script>
+<script src="{% static 'js/store.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}{{ service.seo_title|default:service.title }} | {{ business.business_name }}{% endblock %}
+{% block meta_description %}{{ service.seo_description|default:service.summary|truncatechars:160 }}{% endblock %}
+{% block content %}
+<section class="service-hero">
+  {% if service.hero_image %}<img class="service-hero-img" src="{{ service.hero_image.url }}" alt="" fetchpriority="high">{% endif %}
+  <div class="service-hero-shade"></div>
+  <div class="container service-hero-inner">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="{% url 'storefront:services' %}">Services</a><span class="sep">/</span><span aria-current="page">{{ service.title }}</span></nav>
+    <div class="eyebrow">{{ service.eyebrow|default:"Service" }}</div>
+    <h1>{{ service.headline|default:service.title }}</h1>
+    <p>{{ service.summary }}</p>
+    <div class="hero-actions"><a class="btn btn-primary" href="{% url 'storefront:quote' %}?service={{ service.slug }}">Request A Quote</a></div>
+  </div>
+</section>
+<section class="section section-black">
+  <div class="container service-detail-grid">
+    <div class="prose reveal">
+      {{ service.description|rich }}
+      {% if service.feature_list %}<ul class="feature-list">{% for f in service.feature_list %}<li>{% icon "check" %} {{ f }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <aside class="service-facts reveal">
+      <h2>At a glance</h2>
+      <dl class="spec-list">
+        <div><dt>Starting price</dt><dd>{% if service.starting_price %}From {{ service.starting_price|money }}{% else %}Quoted per vehicle{% endif %}</dd></div>
+        {% if service.duration %}<div><dt>Typical duration</dt><dd>{{ service.duration }}</dd></div>{% endif %}
+        <div><dt>Vehicles</dt><dd>Any make or model — quoted to your car</dd></div>
+      </dl>
+      <a class="btn btn-primary btn-block" href="{% url 'storefront:quote' %}?service={{ service.slug }}">Get My Quote</a>
+    </aside>
+  </div>
+</section>
+{% if service.gallery.all %}
+<section class="section-tight section-dark"><div class="container"><div class="gallery-grid">
+  {% for img in service.gallery.all %}<div class="visual"><img class="visual-photo" src="{{ img.url }}" alt="{{ img.alt_text }}" loading="lazy"></div>{% endfor %}
+</div></div></section>
+{% endif %}
+{% if service.faqs.all %}
+<section class="section-tight section-black"><div class="container prose-wrap">
+  <div class="eyebrow">Questions</div><h2>Frequently asked</h2>
+  <div class="faq-list">{% for f in service.faqs.all %}<details class="faq-item"><summary>{{ f.question }}</summary><div class="prose">{{ f.answer|rich }}</div></details>{% endfor %}</div>
+</div></section>
+{% endif %}
+{% if projects %}
+<section class="section-tight section-dark"><div class="container">
+  <div class="section-head"><div><div class="eyebrow">Recent Work</div><h2>{{ service.title }} builds</h2></div></div>
+  <div class="grid grid-3">{% for project in projects %}{% include "storefront/partials/project_card.html" %}{% endfor %}</div>
+</div></section>
+{% endif %}
+{% endblock %}

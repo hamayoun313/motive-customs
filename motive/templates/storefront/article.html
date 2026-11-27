@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}{{ article.seo_title|default:article.title }} | {{ business.business_name }}{% endblock %}
+{% block meta_description %}{{ article.seo_description|default:article.excerpt|truncatechars:160 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block content %}
+<section class="page-hero">
+  {% if article.cover %}<img class="page-hero-img" src="{{ article.cover.url }}" alt="">{% endif %}
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="{% url 'storefront:news' %}">News</a><span class="sep">/</span><span aria-current="page">{{ article.title }}</span></nav>
+    <div class="eyebrow">{{ article.publish_at|default:article.created_at|date:"j F Y" }}</div>
+    <h1>{{ article.title }}</h1>
+    {% if article.excerpt %}<p>{{ article.excerpt }}</p>{% endif %}
+  </div>
+</section>
+<section class="section-tight section-black"><div class="container prose-wrap"><div class="prose">{{ article.body|rich }}</div></div></section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}Quote {{ quote.number }} | {{ business.business_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="section-tight section-black"><div class="container narrow">
+  <div class="order-head">
+    <div><div class="eyebrow">Quote {{ quote.number }}</div><h1 class="h-sub">Your build quote</h1>
+      <p class="muted">Prepared for {{ quote.customer_name }}{% if quote.vehicle %} · {{ quote.vehicle }}{% endif %}</p></div>
+    <span class="status-pill status-{{ quote.status }}">{{ quote.get_status_display }}</span>
+  </div>
+  {% if quote.customer_notes %}<div class="prose">{{ quote.customer_notes|rich }}</div>{% endif %}
+  <div class="table-wrap">
+  <table class="quote-table">
+    <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      {% for i in quote.items.all %}<tr><td>{{ i.description }} <small class="muted">· {{ i.get_kind_display }}</small></td><td class="num">{{ i.quantity|floatformat:"-2" }}</td><td class="num">{{ i.unit_price|money2 }}</td><td class="num">{{ i.line_total|money2 }}</td></tr>{% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="grand"><td colspan="3">Total (AUD)</td><td class="num">{{ quote.total|money2 }}</td></tr>
+      {% if quote.tax_total %}<tr><td colspan="3">Includes GST</td><td class="num">{{ quote.tax_total|money2 }}</td></tr>{% endif %}
+      {% if quote.deposit_amount %}<tr><td colspan="3">Deposit required</td><td class="num">{{ quote.deposit_amount|money2 }}</td></tr>{% endif %}
+    </tfoot>
+  </table>
+  </div>
+  {% if quote.valid_until %}<p class="muted">Valid until {{ quote.valid_until|date:"j F Y" }}.</p>{% endif %}
+
+  {% if quote.status == "sent" %}
+  <form method="post" class="quote-actions">
+    {% csrf_token %}
+    <button name="action" value="accept" class="btn btn-primary">Accept Quote</button>
+    <button name="action" value="decline" class="btn btn-outline">Decline</button>
+  </form>
+  <p class="fine-print">Accepting tells our team to go ahead and schedule your build. Nothing is charged automatically.</p>
+  {% elif quote.status == "accepted" or quote.status == "converted" %}
+  <div class="notice">{% icon "check" %}<span>You accepted this quote. We'll be in touch to schedule.{% if quote.deposit_payment_url %} <a href="{{ quote.deposit_payment_url }}" rel="noopener">Pay deposit</a>.{% endif %}{% if quote.converted_order %} <a href="{{ quote.converted_order.get_absolute_url }}">View order {{ quote.converted_order.number }}</a>.{% endif %}</span></div>
+  {% elif quote.status == "expired" %}
+  <div class="notice notice-warn">{% icon "alert" %}<span>This quote has expired. <a href="{% url 'storefront:contact' %}">Contact us</a> for an updated price.</span></div>
+  {% elif quote.status == "declined" %}
+  <div class="notice">{% icon "alert" %}<span>You declined this quote. Changed your mind? <a href="{% url 'storefront:contact' %}">Get in touch</a>.</span></div>
+  {% endif %}
+</div></section>
+{% endblock %}

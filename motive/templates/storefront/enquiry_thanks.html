@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load store %}
+{% block title %}Request Received | {{ business.business_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container narrow center">
+    <div class="success-check">{% icon "check" %}</div>
+    <h1>Request received.</h1>
+    <p>Thanks — your request {% if ref %}<strong>{{ ref }}</strong> {% endif %}is with our team. We'll be in touch soon. A confirmation email is on its way if email is enabled for this site.</p>
+    <div class="hero-actions center"><a href="{% url 'storefront:shop' %}" class="btn btn-outline">Browse The Shop</a><a href="{% url 'storefront:home' %}" class="btn btn-primary">Back To Home</a></div>
+  </div>
+</section>
+{% endblock %}

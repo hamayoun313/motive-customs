@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="page-hero auth-hero">
+  <div class="container auth-wrap">
+    <div class="form-panel auth-panel">
+      {% block panel %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block footer_top %}{% endblock %}

@@ -1,0 +1,10 @@
+{% load store %}
+<a class="project-card reveal" href="{{ a.get_absolute_url }}">
+  <span class="project-media">{% if a.cover %}<img src="{{ a.cover.url }}" alt="" loading="lazy">{% endif %}</span>
+  <span class="project-body">
+    <span class="product-cat">{{ a.publish_at|default:a.created_at|date:"j M Y" }}</span>
+    <h3>{{ a.title }}</h3>
+    {% if a.excerpt %}<p>{{ a.excerpt|truncatechars:120 }}</p>{% endif %}
+    <span class="card-link">Read {% icon "arrow" %}</span>
+  </span>
+</a>

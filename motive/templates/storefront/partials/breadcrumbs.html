@@ -1,0 +1,4 @@
+{% load store %}<nav class="breadcrumb" aria-label="Breadcrumb">
+  {% for name, url in crumbs %}{% if not forloop.first %}<span class="sep">/</span>{% endif %}{% if url %}<a href="{{ url }}">{{ name }}</a>{% else %}<span aria-current="page">{{ name }}</span>{% endif %}{% endfor %}
+</nav>
+{% breadcrumb_jsonld crumbs %}

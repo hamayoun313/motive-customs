@@ -1,0 +1,53 @@
+{% extends "dashboard/base.html" %}{% load store %}
+{% block title %}{{ customer.full_name }}{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:customers' %}">Customers</a> / {{ customer.full_name }}{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>{{ customer.full_name }}</h1><p>{{ customer.email }}{% if customer.email_verified %} · verified{% else %} · email not verified{% endif %} · joined {{ customer.date_joined|date:"j M Y" }}</p></div></div>
+<div class="dstats">
+  <div class="dstat"><div class="k">Lifetime spend</div><div class="v">{{ lifetime|money }}</div><div class="s">{{ paid_count }} paid order{{ paid_count|pluralize }}</div></div>
+  <div class="dstat"><div class="k">Enquiries</div><div class="v">{{ enquiries|length }}</div></div>
+  <div class="dstat"><div class="k">Quotes</div><div class="v">{{ quotes|length }}</div></div>
+</div>
+<div class="dcols">
+  <div>
+    <div class="dcard"><h2>Orders</h2>
+      {% if orders %}<div class="dtable-wrap"><table class="dtable"><tbody>{% for o in orders %}
+        <tr><td><a class="rowlink" href="{% url 'dashboard:order' o.pk %}">{{ o.number }}</a><div class="dmuted small">{{ o.placed_at|date:"j M Y" }}</div></td>
+          <td><span class="status-pill status-{{ o.payment_status }}">{{ o.get_payment_status_display }}</span></td><td><span class="status-pill status-{{ o.status }}">{{ o.get_status_display }}</span></td><td class="num">{{ o.total|money2 }}</td></tr>
+      {% endfor %}</tbody></table></div>{% else %}<p class="dmuted">No orders.</p>{% endif %}
+    </div>
+    <div class="dcard"><h2>Enquiries & quotes</h2>
+      {% for e in enquiries %}<p class="small"><a href="{% url 'dashboard:enquiry' e.pk %}">{{ e.reference }}</a> · {{ e.get_kind_display }} · {{ e.get_status_display }} · {{ e.created_at|date:"j M Y" }}</p>{% empty %}<p class="dmuted small">No enquiries.</p>{% endfor %}
+      {% for q in quotes %}<p class="small"><a href="{% url 'dashboard:quote' q.pk %}">{{ q.number }}</a> · {{ q.get_status_display }} · {{ q.total|money2 }}</p>{% endfor %}
+    </div>
+    <div class="dcard"><h2>Staff notes</h2>
+      {% if can_edit %}
+      <form method="post">{% csrf_token %}
+        <div class="dfield"><label for="cn">Add note (internal only)</label><textarea id="cn" name="note" rows="2" maxlength="4000"></textarea></div>
+        <div class="dactions" style="margin-top:10px"><button class="dbtn dbtn-ghost dbtn-sm" type="submit">Add note</button></div>
+      </form>
+      {% endif %}
+      <ul class="dtimeline" style="margin-top:14px">{% for n in notes %}<li><time>{{ n.created_at|date:"j M Y, g:i a" }}{% if n.author %} · {{ n.author.full_name }}{% endif %}</time>{{ n.body|linebreaksbr }}</li>{% empty %}<li class="dmuted">No notes.</li>{% endfor %}</ul>
+    </div>
+  </div>
+  <div>
+    <div class="dcard"><h2>Contact</h2>
+      <dl class="dkv"><dt>Email</dt><dd><a href="mailto:{{ customer.email }}">{{ customer.email }}</a></dd>
+        <dt>Phone</dt><dd>{{ customer.phone|default:"—" }}</dd>
+        <dt>Marketing</dt><dd>{% if customer.marketing_consent %}Opted in {{ customer.marketing_consent_at|date:"j M Y" }}{% else %}No{% endif %}</dd>
+        <dt>Account</dt><dd>{{ customer.is_active|yesno:"Active,Disabled" }}</dd></dl>
+    </div>
+    <div class="dcard"><h2>Tags</h2>
+      {% if can_edit %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="tags" value="">
+        <div class="dfield"><ul>{% for t in all_tags %}<li><label><input type="checkbox" name="tags" value="{{ t.pk }}"{% if t in customer.tags.all %} checked{% endif %}> {{ t.name }}</label></li>{% empty %}<li class="dmuted small">No tags yet — create them under Customer tags.</li>{% endfor %}</ul></div>
+        {% if all_tags %}<div class="dactions" style="margin-top:10px"><button class="dbtn dbtn-ghost dbtn-sm" type="submit">Save tags</button></div>{% endif %}
+      </form>
+      {% else %}{% for t in customer.tags.all %}<span class="badge">{{ t.name }}</span>{% empty %}<span class="dmuted">None</span>{% endfor %}{% endif %}
+    </div>
+    <div class="dcard"><h2>Vehicles</h2>{% for v in customer.vehicles.all %}<p class="small">{{ v }}{% if v.is_primary %} <span class="badge">Primary</span>{% endif %}</p>{% empty %}<p class="dmuted small">None saved.</p>{% endfor %}</div>
+    <div class="dcard"><h2>Addresses</h2>{% for a in customer.addresses.all %}<p class="small">{{ a.full_name }}<br>{{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}<br>{{ a.suburb }} {{ a.state }} {{ a.postcode }}</p>{% empty %}<p class="dmuted small">None saved.</p>{% endfor %}</div>
+    <div class="dcard"><h2>Wishlist</h2>{% for w in wishlist %}<p class="small"><a href="{% url 'dashboard:product_edit' w.product_id %}">{{ w.product.name }}</a></p>{% empty %}<p class="dmuted small">Empty.</p>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}
