@@ -1,0 +1,10 @@
+Hi {{ user.first_name|default:"there" }},
+
+You still have items in your cart at {{ business.business_name }}:
+
+{% for line in lines %}- {{ line.quantity }} × {{ line.variant.product.name }}
+{% endfor %}
+Nothing has been charged. You can finish the order here:
+{{ SITE_URL }}/cart/
+
+You received this because you asked for occasional emails. You can turn that off from your account profile.

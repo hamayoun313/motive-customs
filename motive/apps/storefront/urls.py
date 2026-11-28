@@ -15,6 +15,7 @@ urlpatterns = [
     path("shop/", views.shop, name="shop"),
     path("shop/category/<slug:category_slug>/", views.shop, name="category"),
     path("products/<slug:slug>/", views.product_detail, name="product"),
+    path("products/<slug:slug>/review/", views.submit_review, name="product_review"),
     path("search/", views.search_view, name="search"),
     path("search/suggest/", views.search_suggest, name="search_suggest"),
     path("vehicles/", views.vehicles, name="vehicles"),

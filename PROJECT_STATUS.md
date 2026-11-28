@@ -1,6 +1,6 @@
 # Project status
 
-**Date:** 27 November 2026
+**Date:** 28 November 2026
 **Branch:** `develop/platform`. Local commits only; nothing pushed, nothing deployed.
 **Environment:** development machine only, with Stripe in test mode (keys not yet supplied).
 
@@ -12,7 +12,7 @@ vehicle, buy online through Stripe Checkout, request quotes with photos, and man
 role-based dashboard with MFA for orders, refunds, stock, products, fitment, customers, enquiries, quotes,
 builds, content, media, staff, settings and audit history.
 
-121 automated tests pass. A Playwright sweep of 34 pages at 7 screen widths (360–1920 px) reports no layout
+137 automated tests pass. A Playwright sweep of 34 pages at 7 screen widths (360–1920 px) reports no layout
 issues apart from Django's development-only debug 404 page. Lighthouse (mobile, dev server) scores
 accessibility 100 and best practices 100 on the pages re-measured after fixes. Details are in
 `TEST_REPORT.md`.
@@ -34,9 +34,13 @@ accessibility 100 and best practices 100 on the pages re-measured after fixes. D
 
 ## Not built yet
 
-These are listed in `TASKS.md` as NOT STARTED: product reviews, abandoned-cart emails, MFA recovery codes,
-carrier integrations (Australia Post, Sendle), third-party analytics and cookie banner. The quote workflow
-and shipments are built and render correctly, but have no end-to-end functional tests yet.
+These stay blocked on the owner: a real Stripe test-mode purchase, live payments, a carrier account
+(Australia Post or similar — tracking is entered by hand), a third-party analytics tracker and cookie
+banner, a real email provider, and any staging or production deploy. CSV product import, bulk publish,
+quotes (accept → unpaid order → pay), shipments, enquiry appointment emails, recovery codes, moderated
+reviews and opted-in cart reminders are now covered by tests. A failed cart reminder is not marked sent.
+Cart merge on login, the wishlist, the low-stock staff email, quote decline, and product duplicate and
+archive are covered too.
 
 ## Fixes made during testing and QA
 
@@ -56,5 +60,5 @@ and shipments are built and render correctly, but have no end-to-end functional 
 ## How to resume
 
 1. `cd motive && docker compose up -d && uv run python manage.py runserver 8001`
-2. `uv run pytest` should report 121 passed.
+2. `uv run pytest` should report 137 passed.
 3. Work through `TASKS.md`. Anything BLOCKED needs the owner first.

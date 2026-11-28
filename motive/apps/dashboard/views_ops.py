@@ -7,10 +7,11 @@ from django.db import transaction
 from django.db.models import Count, F, Max, Q, Sum
 from django.forms import inlineformset_factory
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import CustomerNote, CustomerTag, User
-from apps.catalog.models import Product, ProductVariant
+from apps.catalog.models import Product, ProductReview, ProductVariant
 from apps.commerce.models import Order
 from apps.content.media import create_image_asset
 from apps.content.models import MediaAsset
@@ -505,6 +506,7 @@ def staff_edit(request, pk=None):
                 if request.POST.get("reset_mfa") and not created and u.pk != request.user.pk:
                     u.mfa_enabled, u.mfa_secret = False, ""
                     u.save(update_fields=["mfa_enabled", "mfa_secret"])
+                    u.recovery_codes.all().delete()
                     audit.log("staff.mfa_reset", request=request, target=u, summary=f"Reset MFA for {u.email}")
                 audit.log("staff.create" if created else "staff.update", request=request, target=u,
                           summary=f"{u.email} role={u.role} active={u.is_active}")
@@ -561,6 +563,31 @@ def _stripe_mode():
     if key.startswith(("sk_test_", "rk_test_")):
         return "Test mode"
     return "Live mode" if key.startswith(("sk_live_", "rk_live_")) else "Unknown key type"
+
+
+@staff_required("products.view")
+def reviews(request):
+    qs = ProductReview.objects.select_related("product", "user").order_by("-created_at")
+    status = request.GET.get("status") or ProductReview.PENDING
+    if status != "all":
+        qs = qs.filter(status=status)
+    if request.method == "POST":
+        require(request, "products.edit")
+        review = get_object_or_404(ProductReview, pk=request.POST.get("id"))
+        decision = request.POST.get("decision")
+        if decision in (ProductReview.PUBLISHED, ProductReview.REJECTED):
+            review.status = decision
+            review.moderated_by = request.user
+            review.moderated_at = timezone.now()
+            review.save(update_fields=["status", "moderated_by", "moderated_at", "updated_at"])
+            audit.log("review.moderate", request=request, target=review,
+                      summary=f"{decision} review of {review.product} by {review.user.email}")
+            messages.success(request, "Review updated.")
+        return redirect(request.get_full_path())
+    return render(request, "dashboard/reviews.html", {
+        "nav_key": "reviews", "reviews": qs[:100], "status": status,
+        "can_edit": has_perm(request.user, "products.edit"),
+    })
 
 
 # ------------------------------------------------------------------ audit & emails

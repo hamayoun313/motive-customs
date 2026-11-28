@@ -2,6 +2,7 @@ import logging
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
@@ -12,7 +13,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.catalog import search
-from apps.catalog.models import Category, Fitment, Product
+from apps.catalog.models import Category, Fitment, Product, ProductReview
 from apps.commerce import cart as cart_service
 from apps.commerce import pricing
 from apps.commerce.checkout import PURCHASE_NOTES, CheckoutError, place_order
@@ -143,6 +144,10 @@ def product_detail(request, slug):
             fit_result = "no_match"
     in_wishlist = request.user.is_authenticated and request.user.wishlist.filter(product=product).exists()
     projects = product.projects.filter(status=Project.PUBLISHED)[:3]
+    reviews = product.reviews.filter(status="published").select_related("user")
+    own_review = product.reviews.filter(user=request.user).first() if request.user.is_authenticated else None
+    bought = (request.user.is_authenticated and Order.objects.filter(
+        user=request.user, payment_status=Order.PAY_PAID, items__product=product).exists())
     crumbs = [("Home", "/"), ("Shop", reverse("storefront:shop"))]
     if product.category:
         crumbs.append((product.category.name, product.category.get_absolute_url()))
@@ -153,7 +158,35 @@ def product_detail(request, slug):
         "purchase_note": PURCHASE_NOTES.get(product.purchase_type, ""), "crumbs": crumbs, "preview": preview,
         "shipping_page": Page.objects.published().filter(slug="shipping").first(),
         "returns_page": Page.objects.published().filter(slug="returns").first(),
+        "reviews": reviews, "own_review": own_review, "can_review": bought and own_review is None,
+        "review_count": reviews.count(),
+        "review_average": (sum(r.rating for r in reviews) / reviews.count()) if reviews else None,
     })
+
+
+@login_required
+@require_POST
+def submit_review(request, slug):
+    product = get_object_or_404(Product.objects.published(), slug=slug)
+    if product.reviews.filter(user=request.user).exists():
+        messages.info(request, "You've already reviewed this product.")
+        return redirect(product.get_absolute_url())
+    if not Order.objects.filter(user=request.user, payment_status=Order.PAY_PAID, items__product=product).exists():
+        messages.error(request, "Reviews are limited to customers who have paid for this product.")
+        return redirect(product.get_absolute_url())
+    try:
+        rating = int(request.POST.get("rating", ""))
+    except ValueError:
+        rating = 0
+    title = (request.POST.get("title") or "").strip()[:120]
+    body = (request.POST.get("body") or "").strip()[:2000]
+    if rating not in range(1, 6) or not title or len(body) < 10:
+        messages.error(request, "Choose a rating from 1 to 5, add a title, and write at least a short review.")
+        return redirect(product.get_absolute_url())
+    ProductReview.objects.create(product=product, user=request.user, rating=rating, title=title, body=body,
+                                 verified_purchase=True)
+    messages.success(request, "Thanks. Your review is waiting for a staff member to approve it before it appears.")
+    return redirect(product.get_absolute_url())
 
 
 # ------------------------------------------------------------------ vehicles

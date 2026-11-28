@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Reviews{% endblock %}
+{% block crumbs %}Catalogue / Reviews{% endblock %}
+{% block content %}
+<div class="dhead"><div><h1>Reviews</h1><p>Nothing here is published until you approve it. Pending reviews are not shown on the shop.</p></div></div>
+<p>
+  <a href="?status=pending">Pending</a> ·
+  <a href="?status=published">Published</a> ·
+  <a href="?status=rejected">Rejected</a> ·
+  <a href="?status=all">All</a>
+</p>
+{% for review in reviews %}
+<article class="dcard">
+  <h2>{{ review.title }}</h2>
+  <p>{{ review.rating }}/5 · {{ review.product.name }} · {{ review.user.email }} · {{ review.get_status_display }}{% if review.verified_purchase %} · Verified purchase{% endif %}</p>
+  <p>{{ review.body }}</p>
+  {% if can_edit and review.status == "pending" %}
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="id" value="{{ review.pk }}">
+    <button class="dbtn" name="decision" value="published" type="submit">Publish</button>
+    <button class="dbtn dbtn-ghost" name="decision" value="rejected" type="submit">Reject</button>
+  </form>
+  {% endif %}
+</article>
+{% empty %}<p>No reviews in this list.</p>{% endfor %}
+{% endblock %}

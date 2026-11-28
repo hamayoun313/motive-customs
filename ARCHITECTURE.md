@@ -25,7 +25,7 @@ its copy, imagery and product data were imported into the new platform, and its 
 | `core` | Business settings, audit log, RBAC permission codes, security-header middleware, rate limiting, CSV safety, management commands |
 | `accounts` | Email-based user model, roles, TOTP MFA, addresses, saved vehicles, wishlist, customer notes and tags |
 | `vehicles` | Makes, models and generations (year ranges) |
-| `catalog` | Products, variants, images, videos, specs, brands, categories, vehicle fitment |
+| `catalog` | Products, variants, images, videos, specs, brands, categories, vehicle fitment, moderated reviews |
 | `inventory` | Stock movements (ledger) and checkout reservations |
 | `commerce` | Cart, pricing engine (discounts, shipping, GST), checkout, orders, shipments, order events |
 | `payments` | Stripe Checkout sessions, webhook processing, refunds, idempotency records |
@@ -67,7 +67,8 @@ webhook events are rejected under the same rule.
   (`dashboard/access.py: staff_required`, `api/permissions.py`). The navigation only shows permitted screens,
   but that is cosmetic.
 * Staff must enrol an authenticator app (TOTP) before using the dashboard (`STAFF_REQUIRE_MFA`, on by
-  default). TOTP codes cannot be reused.
+  default). TOTP codes cannot be reused. Eight one-time recovery codes are hashed and shown once at enrolment.
+  A staff MFA reset deletes them.
 * Only Owners can manage staff. Staff cannot change their own role, and the last active Owner cannot be
   demoted or deactivated.
 * Django's built-in admin (`/django-admin/`) is reserved for emergencies and Django superusers. Its login

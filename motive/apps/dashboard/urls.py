@@ -24,6 +24,7 @@ urlpatterns = [
     path("products/<int:pk>/", views_products.product_edit, name="product_edit"),
     path("products/<int:pk>/duplicate/", views_products.product_duplicate, name="product_duplicate"),
     path("products/<int:pk>/archive/", views_products.product_archive, name="product_archive"),
+    path("reviews/", views_ops.reviews, name="reviews"),
 
     path("inventory/", views_ops.inventory_list, name="inventory"),
     path("inventory/<int:pk>/adjust/", views_ops.inventory_adjust, name="inventory_adjust"),

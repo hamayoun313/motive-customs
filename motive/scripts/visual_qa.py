@@ -34,7 +34,7 @@ PUBLIC = ["/", "/shop/", "/vehicles/", "/vehicles/ford/ranger/", "/services/", "
           "/search/?q=led", "/orders/track/", "/account/login/", "/account/register/", "/no-such-page/"]
 DASHBOARD = ["/dashboard/", "/dashboard/orders/", "/dashboard/products/", "/dashboard/inventory/",
              "/dashboard/customers/", "/dashboard/enquiries/", "/dashboard/quotes/", "/dashboard/builds/",
-             "/dashboard/media/", "/dashboard/analytics/", "/dashboard/settings/", "/dashboard/staff/",
+             "/dashboard/media/", "/dashboard/reviews/", "/dashboard/analytics/", "/dashboard/settings/", "/dashboard/staff/",
              "/dashboard/manage/pages/"]
 
 CHECK_JS = r"""() => {
@@ -136,7 +136,9 @@ def main():
 
     report = {}
     product_url = buyable_product_url()
-    creds = None if args.only else owner_credentials()
+    only = [p.strip() for p in args.only.split(",")] if args.only else []
+    needs_owner = not only or any(p.startswith("/dashboard/") for p in only)
+    creds = owner_credentials() if needs_owner else None
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
@@ -148,18 +150,19 @@ def main():
         if product_url:
             fill_cart(page, args.base, product_url)
         paths = PUBLIC + ([product_url, "/checkout/"] if product_url else [])
-        if args.only:
-            paths = args.only.split(",")
+        if only:
+            paths = only
         dash_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         dpage = dash_ctx.new_page()
         dpage.on("pageerror", lambda e: errors.append(str(e)))
         dpage.on("console", lambda m: m.type == "error" and errors.append(m.text))
-        if not args.only:
+        if creds:
             owner_login(dpage, args.base, creds)
-            paths += DASHBOARD
+            if not only:
+                paths += DASHBOARD
 
         for path in paths:
-            pg = dpage if path.startswith("/dashboard/") else page
+            pg = dpage if path.startswith(("/dashboard/", "/account/")) else page
             for w in WIDTHS:
                 errors.clear()
                 pg.set_viewport_size({"width": w, "height": 900})

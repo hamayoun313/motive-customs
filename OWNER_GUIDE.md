@@ -15,7 +15,9 @@ at `/dashboard/`. Nothing here needs technical knowledge.
    has to do this; it protects customer and payment data.
 3. Afterwards you'll enter a fresh 6-digit code each time you sign in.
 
-Lost your phone? Another Owner can reset your authenticator from **Staff → (your name) → Reset MFA**.
+Lost your phone? Sign in with one of the recovery codes shown when you turned two-step verification on
+(each code works once). From **Account → Security** you can generate a new set if you still have the app.
+Another Owner can also reset your authenticator from **Staff → (your name) → Reset two-step verification**.
 
 ## First things to set up
 
@@ -36,6 +38,8 @@ Lost your phone? Another Owner can reset your authenticator from **Staff → (yo
   you've confirmed it. Unverified fitment shows customers "Confirm before purchase", and they're asked for
   their vehicle details at checkout.
 * **Status:** *Draft* products are hidden from the shop. *Published* products are visible.
+* **Reviews** lists customer reviews. They stay hidden until you press Publish. Only someone who has paid
+  for that product can submit one, and nothing is invented or imported.
 * **Bulk actions and CSV import** are on the Products list.
 * Products imported from the old site are either *quote only* (they had no price) or *draft* (they had a
   price but no stock). Check each one before publishing.

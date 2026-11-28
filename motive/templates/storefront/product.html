@@ -108,6 +108,36 @@
       </div>
     </div>
 
+    <section class="pdp-reviews">
+      <h2>Reviews{% if review_count %} ({{ review_count }}){% endif %}</h2>
+      {% if review_average %}<p class="review-avg">Average {{ review_average|floatformat:1 }} out of 5, from verified purchases.</p>{% endif %}
+      {% for review in reviews %}
+      <article class="review-card">
+        <h3>{{ review.title }}</h3>
+        <p class="review-meta">{{ review.rating }} out of 5{% if review.verified_purchase %} · Verified purchase{% endif %} · {{ review.user.first_name|default:"Customer" }}</p>
+        <p>{{ review.body }}</p>
+      </article>
+      {% empty %}<p class="muted">No published reviews yet.</p>{% endfor %}
+      {% if can_review %}
+      <form class="review-form" method="post" action="{% url 'storefront:product_review' product.slug %}">
+        {% csrf_token %}
+        <h3>Write a review</h3>
+        <label>Rating
+          <select name="rating" required>
+            <option value="">Choose</option>
+            <option value="5">5</option><option value="4">4</option><option value="3">3</option>
+            <option value="2">2</option><option value="1">1</option>
+          </select>
+        </label>
+        <label>Title <input name="title" maxlength="120" required></label>
+        <label>Review <textarea name="body" minlength="10" maxlength="2000" required rows="4"></textarea></label>
+        <button class="btn btn-primary" type="submit">Submit for approval</button>
+      </form>
+      {% elif own_review %}<p>Your review is {{ own_review.get_status_display|lower }}.</p>
+      {% elif user.is_authenticated %}<p>You can review this product after a paid order.</p>
+      {% else %}<p><a href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in</a> to review a product you've bought.</p>{% endif %}
+    </section>
+
     <div class="pdp-details">
       <div class="pdp-tabs">
         <details open><summary>Description</summary><div class="prose">{{ product.description|rich }}</div></details>

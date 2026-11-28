@@ -18,6 +18,7 @@ NAV = [
     ]),
     ("Catalogue", [
         ("Products", "dashboard:products", [], "products.view", "products"),
+        ("Reviews", "dashboard:reviews", [], "products.view", "reviews"),
         ("Inventory", "dashboard:inventory", [], "inventory.view", "inventory"),
         ("Categories", "dashboard:resource_list", ["categories"], "products.edit", "categories"),
         ("Brands", "dashboard:resource_list", ["brands"], "products.edit", "brands"),

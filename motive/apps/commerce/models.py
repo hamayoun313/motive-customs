@@ -149,6 +149,7 @@ class Cart(TimeStamped):
                              related_name="carts")
     status = models.CharField(max_length=10, default=OPEN, db_index=True)
     discount = models.ForeignKey(Discount, null=True, blank=True, on_delete=models.SET_NULL)
+    recovery_sent_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"Cart {self.token}"

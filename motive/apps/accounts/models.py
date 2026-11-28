@@ -79,6 +79,17 @@ class User(AbstractBaseUser, PermissionsMixin):
         return rbac.has_perm(self, code)
 
 
+class RecoveryCode(models.Model):
+    """One-time backup codes for staff who lose their authenticator. Only the hash is stored."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recovery_codes")
+    code_hash = models.CharField(max_length=128)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+
+
 class CustomerTag(models.Model):
     name = models.CharField(max_length=40, unique=True)
 

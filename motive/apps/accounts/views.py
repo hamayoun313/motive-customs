@@ -24,7 +24,7 @@ from apps.core.permissions import STAFF_ROLES
 from apps.notifications import emails
 from apps.services.models import Enquiry, Quote
 
-from . import mfa
+from . import mfa, recovery
 from .forms import (AddressForm, LoggedPasswordResetForm, LoginForm, MFACodeForm, ProfileForm, RegisterForm,
                     VehicleForm)
 from .models import Address, EmailToken, SavedVehicle, User, WishlistItem
@@ -98,8 +98,16 @@ def mfa_verify(request):
             request.session.pop(MFA_SESSION, None)
             ratelimit.reset("login-email", user.email)
             return _complete_login(request, user, pending.get("next") or None)
+        elif recovery.consume(user, form.cleaned_data["code"]):
+            request.session.pop(MFA_SESSION, None)
+            ratelimit.reset("login-email", user.email)
+            audit.log("auth.recovery_used", request=request, actor=user, target=user,
+                      summary="Signed in with a recovery code")
+            messages.warning(request, "You signed in with a recovery code. That code is now used up — "
+                                      "generate new ones from Security if you're running low.")
+            return _complete_login(request, user, pending.get("next") or None)
         else:
-            form.add_error("code", "That code isn't valid. Check your authenticator app and try again.")
+            form.add_error("code", "That code isn't valid. Use your authenticator app, or a recovery code.")
             audit.log("auth.mfa_failed", request=request, actor=user, target=user, summary="Invalid MFA code")
     return render(request, "accounts/mfa_verify.html", {"form": form})
 
@@ -339,22 +347,35 @@ def security(request):
                 user.mfa_secret, user.mfa_enabled = secret, True
                 user.save(update_fields=["mfa_secret", "mfa_enabled"])
                 request.session.pop("mfa_setup_secret", None)
+                request.session["mfa_recovery_plain"] = recovery.generate(user)
                 audit.log("auth.mfa_enabled", request=request, target=user)
-                messages.success(request, "Two-step verification is on.")
+                messages.success(request, "Two-step verification is on. Copy your recovery codes now — "
+                                          "they won't be shown again.")
                 return redirect(_safe_next(request, reverse("accounts:security")))
             form.add_error("code", "That code didn't match. Check the time on your phone and try again.")
+        elif action == "recovery" and user.mfa_enabled and form.is_valid():
+            if mfa.verify(user.mfa_secret, form.cleaned_data["code"], user.pk):
+                request.session["mfa_recovery_plain"] = recovery.generate(user)
+                audit.log("auth.recovery_regenerated", request=request, target=user,
+                          summary="Recovery codes replaced")
+                messages.success(request, "New recovery codes generated. The previous ones no longer work.")
+                return redirect("accounts:security")
+            form.add_error("code", "That code isn't valid.")
         elif action == "disable" and user.mfa_enabled and form.is_valid():
             if user.is_staff_member and getattr(settings, "STAFF_REQUIRE_MFA", True):
                 messages.error(request, "Staff accounts must keep two-step verification on.")
             elif mfa.verify(user.mfa_secret, form.cleaned_data["code"], user.pk):
                 user.mfa_secret, user.mfa_enabled = "", False
                 user.save(update_fields=["mfa_secret", "mfa_enabled"])
+                user.recovery_codes.all().delete()
                 audit.log("auth.mfa_disabled", request=request, target=user)
                 messages.success(request, "Two-step verification is off.")
                 return redirect("accounts:security")
             else:
                 form.add_error("code", "That code isn't valid.")
-    ctx = {"form": form, "section": "security"}
+    ctx = {"form": form, "section": "security",
+           "recovery_codes": request.session.pop("mfa_recovery_plain", None),
+           "recovery_left": user.recovery_codes.filter(used_at__isnull=True).count() if user.mfa_enabled else 0}
     if not user.mfa_enabled:
         if not secret:
             secret = mfa.new_secret()

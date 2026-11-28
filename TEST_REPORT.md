@@ -1,6 +1,6 @@
 # Test report
 
-**Date:** 27 November 2026, branch `develop/platform`
+**Date:** 28 November 2026, branch `develop/platform`
 **Machine:** macOS, Python 3.14.9, Django 6.1.3, DRF 3.18.3, stripe-python 17.1.0, PostgreSQL 17 (Docker)
 
 Every number here comes from a command that was actually run. Nothing was estimated.
@@ -8,7 +8,7 @@ Every number here comes from a command that was actually run. Nothing was estima
 ## 1. Automated tests (pytest)
 
 Command: `cd motive && uv run pytest`
-Result: **121 passed, 0 failed, 0 skipped** (about 12 s)
+Result: **137 passed, 0 failed, 0 skipped** (11.3 s)
 
 | File | Tests | Covers |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ Result: **121 passed, 0 failed, 0 skipped** (about 12 s)
 | `tests/test_operations.py` | 20 | Discount applied server-side; unknown code rejected; GST component; newsletter consent; stock adjustment audit, no negative stock, no forged "sale" movements; fulfilment status email; staff can't mark orders paid; single-use email verification; all customer account pages; saving address and vehicle; CSV formula safety in customer export |
 | `tests/test_accounts.py` | 8 | Registration and welcome email; login and logout (logout is POST-only); staff TOTP step; TOTP replay blocked; login rate limit; password reset without account enumeration; customers see only their own orders; new staff get a set-password email |
 | `tests/test_security.py` | 11 | CSV formula neutralising; rich-text escaping; security headers; non-images and SVG rejected; uploads re-encoded to WebP; contact honeypot; enquiry photos staff-only, private storage, `Cache-Control: private`; in-use media can't be deleted; `seed_dev` refuses outside development; settings changes audited |
+| `tests/test_remaining.py` | 16 | Recovery codes (single use, shown once, cleared on staff reset); reviews hidden until publish and escaped; cart reminder only with marketing consent, and a failed send is retried; guest cart merges on login; wishlist toggle; low-stock staff email after payment; quote accept and decline; quote accept → unpaid order → mocked Checkout; shipment and tracking email; enquiry appointment email; bulk publish; CSV import; duplicate and archive |
 
 How Stripe is tested: the Stripe API client is replaced with a fake that records requests, which checks
 amounts and idempotency keys. Webhooks are signed with HMAC-SHA256 using the test webhook secret, exactly as
@@ -78,7 +79,9 @@ quote weren't re-measured after the fixes, which are site-wide CSS and template 
 
 * A real Stripe test-mode payment and refund (blocked on keys).
 * Email delivery through a real provider. Emails were checked with Django's in-memory backend only.
-* The full quote workflow (send → customer accepts → convert → pay) and shipments: screens render, but there
-  are no functional tests.
+* The one-time recovery-code list (shown only in the session that enables MFA). The account security page,
+  which lists how many codes remain, was checked: `visual_qa.py --only /account/security/` — 7 widths, 0 issues.
+  The same day, the product page and `/dashboard/reviews/` were checked the same way (14 renders, 0 issues).
+  The earlier 238-render sweep predates the review styles, except the product page was rechecked.
 * Production performance, and cross-browser checks beyond Chrome (Safari and Firefox not tested).
 * Load and concurrency testing beyond database row locking in the reservation code.

@@ -15,9 +15,8 @@ class LoginForm(forms.Form):
 
 
 class MFACodeForm(forms.Form):
-    code = forms.CharField(label="6-digit code", max_length=8,
-                           widget=forms.TextInput(attrs={"inputmode": "numeric", "autocomplete": "one-time-code",
-                                                         "autofocus": True, "pattern": "[0-9 ]*"}))
+    code = forms.CharField(label="Authenticator or recovery code", max_length=20,
+                           widget=forms.TextInput(attrs={"autocomplete": "one-time-code", "autofocus": True}))
 
 
 class RegisterForm(forms.Form):

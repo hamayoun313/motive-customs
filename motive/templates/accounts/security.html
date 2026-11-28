@@ -3,7 +3,21 @@
 {% block account %}
 <h1 class="h-sub">Two-step verification</h1>
 {% if user.mfa_enabled %}
-<div class="notice">{% icon "check" %}<span>Two-step verification is <strong>on</strong>. You'll be asked for a code from your authenticator app each time you sign in.</span></div>
+<div class="notice">{% icon "check" %}<span>Two-step verification is <strong>on</strong>. You'll be asked for a code from your authenticator app each time you sign in. {{ recovery_left }} recovery code{{ recovery_left|pluralize }} left.</span></div>
+{% if recovery_codes %}
+<div class="form-panel">
+  <h2 class="h-sub">Recovery codes</h2>
+  <p>Store these somewhere safe, away from your phone. Each code works once if you lose the authenticator. They are not shown again.</p>
+  <ul>{% for code in recovery_codes %}<li><code>{{ code }}</code></li>{% endfor %}</ul>
+</div>
+{% endif %}
+<form method="post" class="form-panel" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="action" value="recovery">
+  <p>Enter a current authenticator code to replace your recovery codes. Old unused codes stop working.</p>
+  <div class="form-grid">{% include "storefront/partials/field.html" with field=form.code %}</div>
+  <button class="btn btn-outline">Generate New Recovery Codes</button>
+</form>
 {% if not user.is_staff_member %}
 <form method="post" class="form-panel" novalidate>
   {% csrf_token %}

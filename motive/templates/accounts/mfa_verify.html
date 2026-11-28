@@ -3,7 +3,7 @@
 {% block panel %}
 <div class="eyebrow">Two-Step Verification</div>
 <h1 class="h-sub">Enter your code</h1>
-<p>Open your authenticator app and enter the 6-digit code for Motive Customs.</p>
+<p>Open your authenticator app and enter the 6-digit code, or use one of your recovery codes.</p>
 <form method="post" novalidate>
   {% csrf_token %}
   <div class="form-grid one">{% include "storefront/partials/field.html" with field=form.code full=True %}</div>

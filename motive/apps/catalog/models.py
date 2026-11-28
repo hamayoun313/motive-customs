@@ -405,3 +405,27 @@ class Fitment(TimeStamped):
         if self.year_from or self.year_to:
             bits.append(f"{self.year_from or '…'}–{self.year_to or 'on'}")
         return " ".join(bits)
+
+
+class ProductReview(TimeStamped):
+    """A customer review. Hidden until a staff member publishes it. Never seeded with fake quotes."""
+    PENDING, PUBLISHED, REJECTED = "pending", "published", "rejected"
+    STATUSES = [(PENDING, "Pending review"), (PUBLISHED, "Published"), (REJECTED, "Rejected")]
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="reviews")
+    user = models.ForeignKey("accounts.User", on_delete=models.CASCADE, related_name="reviews")
+    rating = models.PositiveSmallIntegerField()
+    title = models.CharField(max_length=120)
+    body = models.TextField(max_length=2000)
+    verified_purchase = models.BooleanField(default=False)
+    status = models.CharField(max_length=10, choices=STATUSES, default=PENDING, db_index=True)
+    moderated_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL,
+                                     related_name="+")
+    moderated_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["product", "user"], name="uniq_review_per_customer")]
+
+    def __str__(self):
+        return f"{self.rating}/5 {self.product} by {self.user}"

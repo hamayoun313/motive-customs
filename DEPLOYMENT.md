@@ -54,7 +54,9 @@ and its cost, is for the owner to approve.
 * S3-compatible object storage (AWS S3, Cloudflare R2, Backblaze B2, and so on) for uploaded media
 * An SMTP or transactional email provider (Postmark, SES, Mailgun, Resend, and so on) with SPF and DKIM set up
   for the sending domain
-* A scheduler to run `python manage.py expire_reservations` every 5–10 minutes
+* A scheduler to run `python manage.py expire_reservations` every 5–10 minutes, and
+  `python manage.py send_cart_reminders` about once an hour. Reminders go only to customers who opted in,
+  and each open cart is reminded once.
 
 ### Environment variables
 

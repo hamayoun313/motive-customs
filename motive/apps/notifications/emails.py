@@ -76,6 +76,11 @@ def refund_confirmed(order, refund):
          {"order": order, "refund": refund}, order)
 
 
+def cart_reminder(cart, lines):
+    return send("cart_reminder", cart.user.email, "You left items in your cart",
+                {"user": cart.user, "lines": lines}, cart)
+
+
 def enquiry_received(enquiry):
     send("enquiry_received", enquiry.email, f"We've received your request ({enquiry.reference})",
          {"enquiry": enquiry}, enquiry)
