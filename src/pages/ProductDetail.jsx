@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { fetchCatalogue, fetchProduct, formatMoney, imageUrl } from '../api'
-import PageShell from '../components/PageShell'
 
 export default function ProductDetail() {
   const { slug } = useParams()
@@ -34,35 +33,57 @@ export default function ProductDetail() {
   const price = product?.onSale
     ? (
       <>
-        <s className="mr-2 text-mc-muted">{formatMoney(product.price, currency)}</s>
-        <span className="text-mc-accent">{formatMoney(product.salePrice, currency)}</span>
+        <s className="product-detail__price-was">{formatMoney(product.price, currency)}</s>
+        <span>{formatMoney(product.salePrice, currency)}</span>
       </>
       )
     : formatMoney(product?.price, currency)
 
+  const fitContain = product?.imageFit === 'contain' || product?.category === 'exhaust'
+
   return (
-    <PageShell
-      crumb="Shop"
-      eyebrow={product?.categoryLabel || 'Shop'}
-      title={product?.name || (loading ? 'Loading…' : 'Product')}
-      lead={product?.summary || 'Product details from the Motive Customs catalogue.'}
-    >
-      <section className="lux-section">
+    <div className="product-detail-page">
+      <section className="product-detail-hero">
+        <div className="page-wrap">
+          <div className="product-detail-hero__shell">
+            <div className="product-detail-hero__inner mc-lux-readability">
+              <div className="product-detail-hero__crumb">
+                <Link to="/">Home</Link>
+                <span>/</span>
+                <Link to="/shop">Shop</Link>
+                <span>/</span>
+                <span>{product?.name || (loading ? 'Loading…' : 'Product')}</span>
+              </div>
+              <p className="product-detail-hero__eyebrow">
+                {product?.categoryLabel || 'Shop'}
+              </p>
+              <h1 className="product-detail-hero__title">
+                {product?.name || (loading ? 'Loading…' : 'Product')}
+              </h1>
+              <p className="product-detail-hero__lead">
+                {product?.summary || 'Product details from the Motive Customs catalogue.'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="product-detail-main">
         <div className="page-wrap">
           {loading && (
-            <div className="mc-shell lux-section__shell">
-              <p className="text-mc-muted">Loading product…</p>
+            <div className="product-detail-status">
+              <p>Loading product…</p>
             </div>
           )}
           {error && (
-            <div className="mc-shell lux-section__shell">
-              <p className="lux-alert">{error}</p>
-              <Link to="/shop" className="mc-btn mc-btn-ghost mt-4">Back to Shop</Link>
+            <div className="product-detail-status">
+              <p className="product-detail-status__alert">{error}</p>
+              <Link to="/shop" className="mc-btn mc-btn-ghost">Back to Shop</Link>
             </div>
           )}
           {!loading && !error && product && (
-            <div className="mc-shell lux-split product-detail">
-              <div className="lux-split__media mc-media product-detail__media">
+            <article className="product-detail">
+              <div className={`product-detail__media${fitContain ? ' is-contain' : ''}`}>
                 {(product.onSale || product.badge) && (
                   <span className="mc-badge product-detail__badge">
                     {product.onSale ? 'Sale' : product.badge}
@@ -71,15 +92,20 @@ export default function ProductDetail() {
                 <img
                   src={imageUrl(product.image)}
                   alt={product.imageAlt || product.name}
-                  className={product.imageFit === 'contain' ? 'object-contain p-4' : 'object-cover'}
+                  className={fitContain ? 'is-contain' : 'is-cover'}
                   style={product.imagePosition ? { objectPosition: product.imagePosition } : undefined}
+                  loading="eager"
+                  decoding="async"
+                  width="960"
+                  height="960"
                 />
               </div>
-              <div className="lux-split__copy mc-inset-panel">
-                <p className="eyebrow">{product.categoryLabel}</p>
-                <h2>{product.name}</h2>
+              <div className="product-detail__copy">
+                <p className="product-detail__category">{product.categoryLabel}</p>
                 <div className="product-detail__price">{price}</div>
-                <p>{product.description || product.summary}</p>
+                <p className="product-detail__desc">
+                  {product.description || product.summary}
+                </p>
                 {Array.isArray(product.variants) && product.variants.length > 0 && (
                   <ul className="product-detail__variants">
                     {product.variants.map((v) => (
@@ -94,10 +120,10 @@ export default function ProductDetail() {
                   <Link to="/shop" className="mc-btn mc-btn-ghost">Back to Shop</Link>
                 </div>
               </div>
-            </div>
+            </article>
           )}
         </div>
       </section>
-    </PageShell>
+    </div>
   )
 }

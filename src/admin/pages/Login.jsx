@@ -11,7 +11,7 @@ export default function AdminLogin() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  if (user) return <Navigate to="/manage" replace />
+  if (user) return <Navigate to="/admin" replace />
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -19,7 +19,7 @@ export default function AdminLogin() {
     setError('')
     try {
       await login(username, password)
-      navigate('/manage', { replace: true })
+      navigate('/admin', { replace: true })
     } catch (err) {
       setError(err.message || 'Login failed')
     } finally {
@@ -32,40 +32,44 @@ export default function AdminLogin() {
       <div className="admin-login__theme">
         <ThemeToggle />
       </div>
-      <form onSubmit={onSubmit} className="mc-shell admin-login__card">
+      <form onSubmit={onSubmit} className="admin-login__card admin-login__card--enter">
         <div className="admin-login__mark">
           <img src="/logo.jpg" alt="Motive Customs" />
         </div>
-        <p className="eyebrow">Motive Customs</p>
-        <h1>Shop Admin</h1>
-        <p>Manage products, sale bar and customer leads with the same premium control as the showroom.</p>
+        <p className="admin-login__eyebrow">Motive Customs</p>
+        <h1 className="admin-login__title">Shop Admin</h1>
+        <p className="admin-login__lead">
+          Manage products, sale bar and customer leads with the same premium control as the showroom.
+        </p>
 
-        <label className="lux-field mt-8">
+        <label className="lux-form-field admin-login__field">
           <span>Username</span>
           <input
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="mc-input"
+            className="lux-form-input admin-login__input"
             autoComplete="username"
+            name="username"
             required
           />
         </label>
-        <label className="lux-field mt-4">
+        <label className="lux-form-field admin-login__field">
           <span>Password</span>
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mc-input"
+            className="lux-form-input admin-login__input"
             autoComplete="current-password"
+            name="password"
             required
           />
         </label>
-        {error && <p className="mt-4 text-sm text-mc-danger">{error}</p>}
+        {error && <p className="admin-login__error">{error}</p>}
         <button
           type="submit"
           disabled={busy}
-          className="mc-btn mc-btn-primary mt-6 w-full disabled:opacity-60"
+          className="mc-btn mc-btn-primary admin-login__submit"
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>

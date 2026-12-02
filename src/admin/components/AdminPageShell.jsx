@@ -8,10 +8,10 @@ export default function AdminPageShell({
 }) {
   return (
     <div className={`admin-page ${className}`}>
-      <section className="mc-shell admin-hero">
+      <section className="admin-hero">
         <div className="admin-hero__row">
-          <div>
-            {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+          <div className="admin-hero__copy">
+            {eyebrow && <p className="admin-hero__eyebrow">{eyebrow}</p>}
             <h1 className="admin-page__title">{title}</h1>
             {lead && <p className="admin-page__lead">{lead}</p>}
           </div>

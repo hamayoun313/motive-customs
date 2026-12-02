@@ -1,0 +1,2 @@
+# SPA fallback so /admin and nested admin routes work after deploy
+/*    /index.html   200

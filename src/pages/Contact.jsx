@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createLead } from '../api'
-import PageShell from '../components/PageShell'
+import Reveal from '../components/Reveal'
 
 export default function Contact() {
   const [status, setStatus] = useState('idle')
@@ -28,78 +28,106 @@ export default function Contact() {
   }
 
   return (
-    <PageShell
-      crumb="Contact"
-      eyebrow="Contact"
-      title="Come see the shop, or send us a message."
-      lead="Walk-ins welcome during shop hours — or reach out below and we'll respond within one business day."
-    >
-      <section className="lux-section">
+    <div className="contact-page">
+      <section className="contact-hero">
         <div className="page-wrap">
-          <div className="lux-contact-grid">
-            <div className="mc-shell lux-section__shell">
-              <p className="eyebrow">Get In Touch</p>
-              <h2 className="lux-panel-title">Shop Information</h2>
-              <dl className="lux-info-list">
-                <div>
-                  <dt>Address</dt>
-                  <dd>21 Ingrid Street, Dandenong VIC 3175</dd>
+          <div className="contact-hero__shell">
+            <div className="contact-hero__inner mc-lux-readability hero-enter">
+              <p className="contact-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>Contact</p>
+              <h1 className="contact-hero__title hero-enter__item" style={{ '--hero-delay': '60ms' }}>
+                Come see the shop, or send us a message.
+              </h1>
+              <p className="contact-hero__lead hero-enter__item" style={{ '--hero-delay': '120ms' }}>
+                Walk-ins welcome during shop hours — or reach out below and we&apos;ll respond within one business day.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="contact-main">
+        <div className="page-wrap">
+          <Reveal className="contact-workspace">
+            <aside className="contact-info">
+              <p className="contact-info__eyebrow">Get In Touch</p>
+              <h2 className="contact-info__title">Shop Information</h2>
+
+              <div className="contact-tiles">
+                <div className="contact-tile">
+                  <p className="contact-tile__label">Address</p>
+                  <p className="contact-tile__value">21 Ingrid Street, Dandenong VIC 3175</p>
                 </div>
-                <div>
-                  <dt>Phone</dt>
-                  <dd><a href="tel:+61469821658">0469 821 658</a></dd>
+                <div className="contact-tile">
+                  <p className="contact-tile__label">Phone</p>
+                  <p className="contact-tile__value">
+                    <a href="tel:+61469821658">0469 821 658</a>
+                  </p>
                 </div>
-                <div>
-                  <dt>Email</dt>
-                  <dd className="break-all"><a href="mailto:mehdibabayi2001@gmail.com">mehdibabayi2001@gmail.com</a></dd>
+                <div className="contact-tile">
+                  <p className="contact-tile__label">Email</p>
+                  <p className="contact-tile__value contact-tile__value--break">
+                    <a href="mailto:mehdibabayi2001@gmail.com">mehdibabayi2001@gmail.com</a>
+                  </p>
                 </div>
-                <div>
-                  <dt>Hours</dt>
-                  <dd>In-Person: 6:00 AM – 6:00 PM, Every Day<br />Online: Open 24/7</dd>
+                <div className="contact-tile">
+                  <p className="contact-tile__label">Hours</p>
+                  <p className="contact-tile__value">
+                    In-Person: 6:00 AM – 6:00 PM, Every Day
+                    <br />
+                    Online: Open 24/7
+                  </p>
                 </div>
-              </dl>
-              <div className="lux-map">
+              </div>
+
+              <div className="contact-map">
                 <iframe
                   title="Motive Customs map"
                   src="https://www.google.com/maps?q=21+Ingrid+Street,+Dandenong+VIC+3175&output=embed"
                   loading="lazy"
                 />
               </div>
-            </div>
+            </aside>
 
-            <div className="mc-shell lux-section__shell">
-              <p className="eyebrow">Send A Message</p>
-              <h2 className="lux-panel-title">We&apos;ll get back to you fast.</h2>
+            <div className="contact-form-panel">
+              <p className="contact-form-panel__eyebrow">Send A Message</p>
+              <h2 className="contact-form-panel__title">We&apos;ll get back to you fast.</h2>
+
               {status === 'ok' ? (
-                <p className="mt-6 text-sm text-mc-muted">Thanks — your message is in. We&apos;ll reply within one business day.</p>
+                <p className="contact-success">
+                  Thanks — your message is in. We&apos;ll reply within one business day.
+                </p>
               ) : (
-                <form className="lux-form" onSubmit={onSubmit}>
-                  <label className="lux-field">
+                <form className="contact-form" onSubmit={onSubmit}>
+                  <label className="lux-form-field">
                     <span>Name *</span>
-                    <input name="name" required className="mc-input" />
+                    <input name="name" required className="lux-form-input" />
                   </label>
-                  <label className="lux-field">
+                  <label className="lux-form-field">
                     <span>Email *</span>
-                    <input name="email" type="email" required className="mc-input" />
+                    <input name="email" type="email" required className="lux-form-input" />
                   </label>
-                  <label className="lux-field">
+                  <label className="lux-form-field">
                     <span>Phone</span>
-                    <input name="phone" className="mc-input" />
+                    <input name="phone" className="lux-form-input" />
                   </label>
-                  <label className="lux-field">
+                  <label className="lux-form-field">
                     <span>Message *</span>
-                    <textarea name="message" required rows={5} className="mc-input" />
+                    <textarea name="message" required rows={5} className="lux-form-input lux-form-input--area" />
                   </label>
-                  {error && <p className="text-sm text-mc-danger">{error}</p>}
-                  <button type="submit" disabled={status === 'sending'} className="mc-btn mc-btn-primary w-full sm:w-auto disabled:opacity-60">
+                  {error && <p className="contact-error">{error}</p>}
+                  <button
+                    type="submit"
+                    disabled={status === 'sending'}
+                    className="mc-btn mc-btn-primary contact-form__submit"
+                  >
                     {status === 'sending' ? 'Sending…' : 'Send Message'}
                   </button>
                 </form>
               )}
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
-    </PageShell>
+    </div>
   )
 }

@@ -29,6 +29,8 @@ function BrandMark({ className = '' }) {
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [menuMounted, setMenuMounted] = useState(false)
+  const [menuShown, setMenuShown] = useState(false)
   const [sale, setSale] = useState(null)
 
   useEffect(() => {
@@ -45,6 +47,26 @@ export default function Layout() {
     document.body.style.overflow = menuOpen ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
   }, [menuOpen])
+
+  useEffect(() => {
+    if (menuOpen) {
+      setMenuMounted(true)
+      return undefined
+    }
+    setMenuShown(false)
+    if (!menuMounted) return undefined
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(() => setMenuMounted(false), reduced ? 0 : 220)
+    return () => window.clearTimeout(timer)
+  }, [menuOpen, menuMounted])
+
+  useEffect(() => {
+    if (!menuOpen || !menuMounted || menuShown) return undefined
+    const id = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setMenuShown(true))
+    })
+    return () => window.cancelAnimationFrame(id)
+  }, [menuOpen, menuMounted, menuShown])
 
   return (
     <div className="flex min-h-screen flex-col bg-mc-black font-sans text-mc-ink">
@@ -97,31 +119,45 @@ export default function Layout() {
         </div>
       </header>
 
-      {menuOpen && (
-        <div className="mobile-nav" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="mobile-nav__top">
-            <BrandMark />
-            <button type="button" className="mobile-nav__close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
-              ×
-            </button>
-          </div>
-          <nav className="mobile-nav__links">
-            {nav.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="mobile-nav__link"
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <Link to="/quote" className="mc-btn mc-btn-primary mt-8 w-full" onClick={() => setMenuOpen(false)}>
-            Get A Quote
-          </Link>
-          <div className="mt-6">
-            <ThemeToggle />
+      {menuMounted && (
+        <div
+          className={`mobile-nav${menuShown ? ' is-open' : ' is-closing'}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+        >
+          <button
+            type="button"
+            className="mobile-nav__scrim"
+            aria-label="Close menu"
+            onClick={() => setMenuOpen(false)}
+          />
+          <div className="mobile-nav__panel">
+            <div className="mobile-nav__top">
+              <BrandMark />
+              <button type="button" className="mobile-nav__close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <nav className="mobile-nav__links">
+              {nav.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => `mobile-nav__link${isActive ? ' is-active' : ''}`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+            <Link to="/quote" className="mc-btn mc-btn-primary mobile-nav__quote" onClick={() => setMenuOpen(false)}>
+              Get A Quote
+            </Link>
+            <div className="mobile-nav__theme">
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       )}
@@ -132,43 +168,45 @@ export default function Layout() {
 
       <footer className="site-footer">
         <div className="page-wrap">
-          <div className="site-footer__grid">
-            <div className="site-footer__brand">
-              <BrandMark className="mb-5" />
-              <p>
-                Premium automotive customization — lighting, body kits, decals & graphics and brake caliper painting, built in-house.
-              </p>
+          <div className="site-footer__panel">
+            <div className="site-footer__grid">
+              <div className="site-footer__brand">
+                <BrandMark className="mb-5" />
+                <p>
+                  Premium automotive customization — lighting, body kits, decals & graphics and brake caliper painting, built in-house.
+                </p>
+              </div>
+              <div>
+                <h5 className="site-footer__heading">Company</h5>
+                <ul className="site-footer__list">
+                  <li><Link to="/about">About Us</Link></li>
+                  <li><Link to="/services">Services</Link></li>
+                  <li><Link to="/shop">Shop</Link></li>
+                  <li><Link to="/contact">Contact</Link></li>
+                </ul>
+              </div>
+              <div>
+                <h5 className="site-footer__heading">Services</h5>
+                <ul className="site-footer__list">
+                  <li><Link to="/services">Lighting</Link></li>
+                  <li><Link to="/services">Body Kits</Link></li>
+                  <li><Link to="/services">Decals & Graphics</Link></li>
+                  <li><Link to="/services">Caliper Painting</Link></li>
+                  <li><Link to="/services">Exhaust Systems</Link></li>
+                </ul>
+              </div>
+              <div>
+                <h5 className="site-footer__heading">Contact</h5>
+                <ul className="site-footer__list">
+                  <li>21 Ingrid Street, Dandenong VIC 3175</li>
+                  <li><a href="tel:+61469821658">0469 821 658</a></li>
+                  <li className="break-all"><a href="mailto:mehdibabayi2001@gmail.com">mehdibabayi2001@gmail.com</a></li>
+                </ul>
+              </div>
             </div>
-            <div>
-              <h5 className="site-footer__heading">Company</h5>
-              <ul className="site-footer__list">
-                <li><Link to="/about">About Us</Link></li>
-                <li><Link to="/services">Services</Link></li>
-                <li><Link to="/shop">Shop</Link></li>
-                <li><Link to="/contact">Contact</Link></li>
-              </ul>
+            <div className="site-footer__bottom">
+              © {new Date().getFullYear()} Motive Customs. All rights reserved.
             </div>
-            <div>
-              <h5 className="site-footer__heading">Services</h5>
-              <ul className="site-footer__list">
-                <li><Link to="/services">Lighting</Link></li>
-                <li><Link to="/services">Body Kits</Link></li>
-                <li><Link to="/services">Decals & Graphics</Link></li>
-                <li><Link to="/services">Caliper Painting</Link></li>
-                <li><Link to="/services">Exhaust Systems</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h5 className="site-footer__heading">Contact</h5>
-              <ul className="site-footer__list">
-                <li>21 Ingrid Street, Dandenong VIC 3175</li>
-                <li><a href="tel:+61469821658">0469 821 658</a></li>
-                <li className="break-all"><a href="mailto:mehdibabayi2001@gmail.com">mehdibabayi2001@gmail.com</a></li>
-              </ul>
-            </div>
-          </div>
-          <div className="site-footer__bottom">
-            © {new Date().getFullYear()} Motive Customs. All rights reserved.
           </div>
         </div>
       </footer>

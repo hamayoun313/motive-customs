@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { createLead } from '../api'
-import PageShell from '../components/PageShell'
 
 const UPGRADES = [
   { key: 'ambient', label: 'Ambient Lighting', group: 'Lighting' },
@@ -18,8 +17,40 @@ const UPGRADES = [
   { key: 'exhaust', label: 'Exhaust System', group: 'Finish' },
 ]
 
-const MAKES = ['Toyota', 'Ford', 'Mercedes-Benz', 'BMW', 'Audi', 'Volkswagen', 'Hyundai', 'Kia', 'Mazda', 'Nissan', 'Mitsubishi', 'Isuzu', 'Holden', 'Subaru', 'Lexus', 'Tesla', 'Honda', 'Jeep', 'Land Rover', 'Other']
+const MAKES = [
+  'Toyota', 'Ford', 'Mercedes-Benz', 'BMW', 'Audi', 'Volkswagen', 'Hyundai', 'Kia',
+  'Mazda', 'Nissan', 'Mitsubishi', 'Isuzu', 'Holden', 'Subaru', 'Lexus', 'Tesla',
+  'Honda', 'Jeep', 'Land Rover', 'Other',
+]
 const STEPS = ['Your Car', 'Upgrades', 'Style', 'Details']
+
+function StepCheckIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 8.2 6.6 11.2 12.5 4.8"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function TileCheckIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 8.2 6.6 11.2 12.5 4.8"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
 
 export default function Customise() {
   const [params] = useSearchParams()
@@ -34,6 +65,10 @@ export default function Customise() {
   const [form, setForm] = useState({
     make: '', model: '', year: '', variant: '', style: '', name: '', email: '', phone: '', notes: '',
   })
+
+  function setField(key, value) {
+    setForm((prev) => ({ ...prev, [key]: value }))
+  }
 
   function toggle(key) {
     setSelected((prev) => {
@@ -71,154 +106,232 @@ export default function Customise() {
     }
   }
 
+  function goNext() {
+    if (step === 1 && (!form.make || !form.model)) {
+      setError('Make and model are required.')
+      return
+    }
+    if (step === 2 && selected.size === 0) {
+      setError('Pick at least one upgrade.')
+      return
+    }
+    setError('')
+    setStep((s) => s + 1)
+  }
+
   return (
-    <PageShell
-      crumb="Customise"
-      eyebrow="Customise"
-      title="Customise your car, any make, any model."
-      lead="Pick your car, choose upgrades and tell us the look. We'll reply with an itemised AUD quote."
-    >
-      <section className="lux-section">
-        <div className="page-wrap lux-narrow-lg">
-          {status === 'ok' ? (
-            <div className="mc-shell lux-section__shell">
-              <p className="text-sm text-mc-muted">
-                Thanks — your build request is in. We&apos;ll send an itemised AUD quote, usually within 48 hours.
+    <div className="customise-page">
+      <section className="customise-hero">
+        <div className="page-wrap">
+          <div className="customise-hero__shell">
+            <div className="customise-hero__inner mc-lux-readability hero-enter">
+              <p className="customise-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>Customise</p>
+              <h1 className="customise-hero__title hero-enter__item" style={{ '--hero-delay': '60ms' }}>
+                Customise your car, any make, any model.
+              </h1>
+              <p className="customise-hero__lead hero-enter__item" style={{ '--hero-delay': '120ms' }}>
+                Pick your car, choose upgrades and tell us the look. We&apos;ll reply with an itemised AUD quote.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="customise-workspace-section">
+        <div className="page-wrap customise-workspace-wrap">
+          {status === 'ok' ? (
+            <div className="customise-workspace">
+              <div className="customise-workspace__inner">
+                <p className="customise-success">
+                  Thanks — your build request is in. We&apos;ll send an itemised AUD quote, usually within 48 hours.
+                </p>
+              </div>
+            </div>
           ) : (
-            <div className="mc-shell lux-section__shell">
-              <ol className="lux-steps">
-                {STEPS.map((label, i) => (
-                  <li
-                    key={label}
-                    className={`lux-step ${step === i + 1 ? 'is-active' : ''}`}
-                  >
-                    <span className="sm:hidden">{i + 1}</span>
-                    <span className="hidden sm:inline">{i + 1}. {label}</span>
-                  </li>
-                ))}
+            <div className="customise-workspace">
+              <ol className="customise-steps" aria-label="Customisation steps">
+                {STEPS.map((label, i) => {
+                  const index = i + 1
+                  const isActive = step === index
+                  const isDone = step > index
+                  const stateClass = isActive ? ' is-active' : isDone ? ' is-done' : ' is-upcoming'
+                  return (
+                    <li key={label} className={`customise-step${stateClass}`}>
+                      <span className="customise-step__num" aria-hidden="true">
+                        {isDone ? <StepCheckIcon /> : index}
+                      </span>
+                      <span className="customise-step__label">{label}</span>
+                    </li>
+                  )
+                })}
               </ol>
 
-              {step === 1 && (
-                <div className="lux-form__row">
-                  <label className="lux-field">
-                    <span>Make *</span>
-                    <select value={form.make} onChange={(e) => setForm({ ...form, make: e.target.value })} className="mc-input">
-                      <option value="">Select make</option>
-                      {MAKES.map((m) => <option key={m} value={m}>{m}</option>)}
-                    </select>
-                  </label>
-                  <label className="lux-field">
-                    <span>Model *</span>
-                    <input value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} className="mc-input" placeholder="e.g. Ranger Raptor" />
-                  </label>
-                  <label className="lux-field">
-                    <span>Year</span>
-                    <input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} className="mc-input" />
-                  </label>
-                  <label className="lux-field">
-                    <span>Variant</span>
-                    <input value={form.variant} onChange={(e) => setForm({ ...form, variant: e.target.value })} className="mc-input" />
-                  </label>
-                </div>
-              )}
-
-              {step === 2 && (
-                <div className="lux-upgrade-grid">
-                  {UPGRADES.map((u) => (
-                    <button
-                      key={u.key}
-                      type="button"
-                      onClick={() => toggle(u.key)}
-                      className={`lux-upgrade ${selected.has(u.key) ? 'is-selected' : ''}`}
-                    >
-                      <div className="lux-upgrade__label">{u.label}</div>
-                      <div className="lux-upgrade__group">{u.group}</div>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {step === 3 && (
-                <label className="lux-field">
-                  <span>Style notes</span>
-                  <textarea
-                    rows={5}
-                    value={form.style}
-                    onChange={(e) => setForm({ ...form, style: e.target.value })}
-                    placeholder="Gloss black, carbon look, stealth…"
-                    className="mc-input"
-                  />
-                </label>
-              )}
-
-              {step === 4 && (
-                <div className="lux-form">
-                  <label className="lux-field">
-                    <span>Name *</span>
-                    <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mc-input" />
-                  </label>
-                  <label className="lux-field">
-                    <span>Email *</span>
-                    <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="mc-input" />
-                  </label>
-                  <label className="lux-field">
-                    <span>Phone</span>
-                    <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="mc-input" />
-                  </label>
-                  <label className="lux-field">
-                    <span>Extra notes</span>
-                    <textarea rows={4} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="mc-input" />
-                  </label>
-                </div>
-              )}
-
-              {error && <p className="mt-4 text-sm text-mc-danger">{error}</p>}
-
-              <div className="lux-wizard-nav">
-                <button
-                  type="button"
-                  disabled={step === 1}
-                  onClick={() => setStep((s) => s - 1)}
-                  className="mc-btn mc-btn-ghost w-full disabled:opacity-40 sm:w-auto"
-                >
-                  Back
-                </button>
-                {step < 4 ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (step === 1 && (!form.make || !form.model)) {
-                        setError('Make and model are required.')
-                        return
-                      }
-                      if (step === 2 && selected.size === 0) {
-                        setError('Pick at least one upgrade.')
-                        return
-                      }
-                      setError('')
-                      setStep((s) => s + 1)
-                    }}
-                    className="mc-btn mc-btn-primary w-full sm:w-auto"
-                  >
-                    Next
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={status === 'sending' || !form.name || !form.email}
-                    onClick={submit}
-                    className="mc-btn mc-btn-primary w-full disabled:opacity-60 sm:w-auto"
-                  >
-                    {status === 'sending' ? 'Sending…' : 'Submit Build Request'}
-                  </button>
+              <div className="customise-workspace__inner">
+                {step === 1 && (
+                  <div key="step-1" className="customise-panel customise-panel--enter">
+                    <h2 className="customise-panel__title">Your Car</h2>
+                    <div className="customise-fields customise-fields--car">
+                      <label className="customise-field">
+                        <span>Make *</span>
+                        <select
+                          value={form.make}
+                          onChange={(e) => setField('make', e.target.value)}
+                          className="customise-input"
+                        >
+                          <option value="">Select make</option>
+                          {MAKES.map((m) => (
+                            <option key={m} value={m}>{m}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="customise-field">
+                        <span>Model *</span>
+                        <input
+                          value={form.model}
+                          onChange={(e) => setField('model', e.target.value)}
+                          className="customise-input"
+                          placeholder="e.g. Ranger Raptor"
+                        />
+                      </label>
+                      <label className="customise-field">
+                        <span>Year</span>
+                        <input
+                          value={form.year}
+                          onChange={(e) => setField('year', e.target.value)}
+                          className="customise-input"
+                        />
+                      </label>
+                      <label className="customise-field">
+                        <span>Variant</span>
+                        <input
+                          value={form.variant}
+                          onChange={(e) => setField('variant', e.target.value)}
+                          className="customise-input"
+                        />
+                      </label>
+                    </div>
+                  </div>
                 )}
+
+                {step === 2 && (
+                  <div key="step-2" className="customise-panel customise-panel--enter">
+                    <h2 className="customise-panel__title">Upgrades</h2>
+                    <div className="customise-tiles">
+                      {UPGRADES.map((u) => {
+                        const on = selected.has(u.key)
+                        return (
+                          <button
+                            key={u.key}
+                            type="button"
+                            onClick={() => toggle(u.key)}
+                            aria-pressed={on}
+                            className={`customise-tile${on ? ' is-selected' : ''}`}
+                          >
+                            <span className="customise-tile__check" aria-hidden="true">
+                              {on ? <TileCheckIcon /> : null}
+                            </span>
+                            <span className="customise-tile__label">{u.label}</span>
+                            <span className="customise-tile__group">{u.group}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div key="step-3" className="customise-panel customise-panel--enter">
+                    <h2 className="customise-panel__title">Style</h2>
+                    <label className="customise-field customise-field--spaced">
+                      <span>Style notes</span>
+                      <textarea
+                        rows={6}
+                        value={form.style}
+                        onChange={(e) => setField('style', e.target.value)}
+                        placeholder="Gloss black, carbon look, stealth…"
+                        className="customise-input customise-input--area"
+                      />
+                    </label>
+                  </div>
+                )}
+
+                {step === 4 && (
+                  <div key="step-4" className="customise-panel customise-panel--enter">
+                    <h2 className="customise-panel__title">Details</h2>
+                    <div className="customise-fields customise-fields--details">
+                      <label className="customise-field">
+                        <span>Name *</span>
+                        <input
+                          value={form.name}
+                          onChange={(e) => setField('name', e.target.value)}
+                          className="customise-input"
+                        />
+                      </label>
+                      <label className="customise-field">
+                        <span>Email *</span>
+                        <input
+                          type="email"
+                          value={form.email}
+                          onChange={(e) => setField('email', e.target.value)}
+                          className="customise-input"
+                        />
+                      </label>
+                      <label className="customise-field">
+                        <span>Phone</span>
+                        <input
+                          value={form.phone}
+                          onChange={(e) => setField('phone', e.target.value)}
+                          className="customise-input"
+                        />
+                      </label>
+                      <label className="customise-field customise-field--full">
+                        <span>Extra notes</span>
+                        <textarea
+                          rows={4}
+                          value={form.notes}
+                          onChange={(e) => setField('notes', e.target.value)}
+                          className="customise-input customise-input--area"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                )}
+
+                {error && <p className="customise-error">{error}</p>}
+
+                <div className="customise-nav">
+                  <button
+                    type="button"
+                    disabled={step === 1}
+                    onClick={() => setStep((s) => s - 1)}
+                    className="mc-btn mc-btn-ghost customise-nav__btn"
+                  >
+                    Back
+                  </button>
+                  {step < 4 ? (
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      className="mc-btn mc-btn-primary customise-nav__btn"
+                    >
+                      Next
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={status === 'sending' || !form.name || !form.email}
+                      onClick={submit}
+                      className="mc-btn mc-btn-primary customise-nav__btn"
+                    >
+                      {status === 'sending' ? 'Sending…' : 'Submit Build Request'}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           )}
         </div>
       </section>
-    </PageShell>
+    </div>
   )
 }

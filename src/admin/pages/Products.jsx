@@ -48,20 +48,24 @@ export default function AdminProducts() {
       title="Products"
       lead="Edit catalogue shown on the shop and homepage."
       actions={(
-        <Link to="/manage/products/new" className="mc-btn mc-btn-primary">
+        <Link to="/admin/products/new" className="mc-btn mc-btn-primary">
           + Add product
         </Link>
       )}
     >
-      <div className="mc-shell lux-section__shell">
-        <div className="admin-toolbar" style={{ marginTop: 0 }}>
+      <div className="admin-toolbar-panel">
+        <div className="admin-toolbar">
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search…"
-            className="mc-input max-w-xs"
+            className="lux-form-input admin-toolbar__search"
           />
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="mc-input max-w-[220px]">
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="lux-form-input admin-toolbar__select"
+          >
             <option value="">All categories</option>
             {categories.map((c) => (
               <option key={c.slug} value={c.slug}>{c.label}</option>
@@ -73,39 +77,56 @@ export default function AdminProducts() {
         </div>
       </div>
 
-      {error && <p className="mt-4 text-mc-danger">{error}</p>}
+      {error && <p className="admin-inline-error">{error}</p>}
 
-      <div className="admin-list">
-        {products.map((p) => (
-          <div key={p.id} className="mc-shell admin-row">
-            <img src={imageUrl(p.image)} alt="" className="admin-row__thumb" />
-            <div className="min-w-0">
-              <div className="admin-row__title">{p.name}</div>
-              <div className="admin-row__meta">
-                <span>{p.categoryLabel}</span>
-                <span>{formatMoney(p.price)}</span>
-                {!p.visible && <span className="text-mc-accent">Hidden</span>}
-                {p.featured && <span className="text-mc-accent">Featured</span>}
-                {p.badge && <span>{p.badge}</span>}
+      <div className="admin-table-surface">
+        <div className="admin-table-head" role="row">
+          <span>Product</span>
+          <span>Category</span>
+          <span>Price</span>
+          <span>Status</span>
+          <span>Actions</span>
+        </div>
+        <div className="admin-list">
+          {products.map((p) => (
+            <div key={p.id} className="admin-row" role="row">
+              <div className="admin-row__product">
+                <img
+                  src={imageUrl(p.image)}
+                  alt=""
+                  className={`admin-row__thumb${p.imageFit === 'contain' ? ' is-contain' : ''}`}
+                />
+                <div className="min-w-0">
+                  <div className="admin-row__title" title={p.name}>{p.name}</div>
+                  {p.badge && <div className="admin-row__badge-text">{p.badge}</div>}
+                </div>
+              </div>
+              <div className="admin-row__cell">{p.categoryLabel}</div>
+              <div className="admin-row__cell">{formatMoney(p.price)}</div>
+              <div className="admin-row__status">
+                <span className={`admin-status ${p.visible ? 'is-success' : 'is-muted'}`}>
+                  {p.visible ? 'Visible' : 'Hidden'}
+                </span>
+                {p.featured && <span className="admin-status is-info">Featured</span>}
+              </div>
+              <div className="admin-row__actions">
+                <button type="button" onClick={() => toggle('visible', p)} className="admin-mini-btn">
+                  {p.visible ? 'Hide' : 'Show'}
+                </button>
+                <button type="button" onClick={() => toggle('featured', p)} className="admin-mini-btn">
+                  {p.featured ? 'Unfeature' : 'Feature'}
+                </button>
+                <Link to={`/admin/products/${p.id}`} className="admin-mini-btn">Edit</Link>
+                <button type="button" onClick={() => remove(p)} className="admin-mini-btn is-danger">Delete</button>
               </div>
             </div>
-            <div className="admin-row__actions">
-              <button type="button" onClick={() => toggle('visible', p)} className="admin-mini-btn">
-                {p.visible ? 'Hide' : 'Show'}
-              </button>
-              <button type="button" onClick={() => toggle('featured', p)} className="admin-mini-btn">
-                {p.featured ? 'Unfeature' : 'Feature'}
-              </button>
-              <Link to={`/manage/products/${p.id}`} className="admin-mini-btn">Edit</Link>
-              <button type="button" onClick={() => remove(p)} className="admin-mini-btn is-danger">Delete</button>
+          ))}
+          {!busy && products.length === 0 && (
+            <div className="admin-panel admin-state">
+              <p>No products match.</p>
             </div>
-          </div>
-        ))}
-        {!busy && products.length === 0 && (
-          <div className="mc-shell admin-panel">
-            <p className="text-mc-muted">No products match.</p>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </AdminPageShell>
   )

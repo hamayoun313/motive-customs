@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import AdminLayout from './admin/AdminLayout'
 import { AdminAuthProvider } from './admin/AuthContext'
 import AdminDashboard from './admin/pages/Dashboard'
@@ -18,13 +18,21 @@ import Services from './pages/Services'
 import Shop from './pages/Shop'
 import { ThemeProvider } from './theme/ThemeProvider'
 
+/** Keep old /manage bookmarks working after the /admin rename. */
+function LegacyManageRedirect() {
+  const { '*': rest } = useParams()
+  const { search } = useLocation()
+  const suffix = rest ? `/${rest}` : ''
+  return <Navigate to={`/admin${suffix}${search}`} replace />
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
         <Routes>
           <Route
-            path="/manage/login"
+            path="/admin/login"
             element={(
               <AdminAuthProvider>
                 <AdminLogin />
@@ -32,7 +40,7 @@ export default function App() {
             )}
           />
           <Route
-            path="/manage"
+            path="/admin"
             element={(
               <AdminAuthProvider>
                 <AdminLayout />
@@ -44,7 +52,11 @@ export default function App() {
             <Route path="products/:slug" element={<AdminProductEdit />} />
             <Route path="leads" element={<AdminLeads />} />
             <Route path="settings" element={<AdminSettings />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
+
+          {/* Legacy aliases — /manage/* → /admin/* */}
+          <Route path="/manage/*" element={<LegacyManageRedirect />} />
 
           <Route element={<Layout />}>
             <Route index element={<Home />} />
@@ -55,6 +67,7 @@ export default function App() {
             <Route path="about" element={<About />} />
             <Route path="contact" element={<Contact />} />
             <Route path="quote" element={<Quote />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
       </BrowserRouter>

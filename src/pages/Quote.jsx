@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { createLead } from '../api'
-import PageShell from '../components/PageShell'
 
 export default function Quote() {
   const [params] = useSearchParams()
@@ -36,68 +35,95 @@ export default function Quote() {
   }
 
   return (
-    <PageShell
-      crumb="Quote"
-      eyebrow="Quote"
-      title="Get your custom quote."
-      lead="Tell us what you want done — we usually reply within 48 hours with an itemised AUD quote."
-    >
-      <section className="lux-section">
-        <div className="page-wrap lux-narrow">
-          <div className="mc-shell lux-section__shell">
-            {status === 'ok' ? (
-              <p className="text-sm text-mc-muted">Thanks — your quote request is in. We&apos;ll be in touch soon.</p>
-            ) : (
-              <form className="lux-form" onSubmit={onSubmit}>
-                <label className="lux-field">
-                  <span>Name *</span>
-                  <input name="name" required className="mc-input" />
-                </label>
-                <div className="lux-form__row">
-                  <label className="lux-field">
-                    <span>Email *</span>
-                    <input name="email" type="email" required className="mc-input" />
-                  </label>
-                  <label className="lux-field">
-                    <span>Phone</span>
-                    <input name="phone" className="mc-input" />
-                  </label>
-                </div>
-                <label className="lux-field">
-                  <span>Vehicle</span>
-                  <input name="vehicle" placeholder="e.g. 2021 Ford Ranger Raptor" className="mc-input" />
-                </label>
-                <label className="lux-field">
-                  <span>Service</span>
-                  <select name="service" defaultValue={service || ''} className="mc-input">
-                    <option value="">Select…</option>
-                    <option value="lighting">Lighting</option>
-                    <option value="body-kits">Body Kits</option>
-                    <option value="wraps">Decals & Graphics</option>
-                    <option value="calipers">Caliper Painting</option>
-                    <option value="exhaust">Exhaust</option>
-                    <option value="product-inquiry">Product inquiry</option>
-                  </select>
-                </label>
-                <label className="lux-field">
-                  <span>Details *</span>
-                  <textarea
-                    name="message"
-                    required
-                    rows={5}
-                    defaultValue={product ? `I'm interested in: ${product}` : ''}
-                    className="mc-input"
-                  />
-                </label>
-                {error && <p className="text-sm text-mc-danger">{error}</p>}
-                <button type="submit" disabled={status === 'sending'} className="mc-btn mc-btn-primary w-full disabled:opacity-60 sm:w-auto">
-                  {status === 'sending' ? 'Sending…' : 'Request Quote'}
-                </button>
-              </form>
-            )}
+    <div className="quote-page">
+      <section className="quote-hero">
+        <div className="page-wrap">
+          <div className="quote-hero__shell">
+            <div className="quote-hero__inner mc-lux-readability hero-enter">
+              <p className="quote-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>Quote</p>
+              <h1 className="quote-hero__title hero-enter__item" style={{ '--hero-delay': '60ms' }}>Get your custom quote.</h1>
+              <p className="quote-hero__lead hero-enter__item" style={{ '--hero-delay': '120ms' }}>
+                Tell us what you want done — we usually reply within 48 hours with an itemised AUD quote.
+              </p>
+            </div>
           </div>
         </div>
       </section>
-    </PageShell>
+
+      <section className="quote-main">
+        <div className="page-wrap quote-workspace-wrap">
+          <div className="quote-workspace">
+            <div className="quote-workspace__inner">
+              {status === 'ok' ? (
+                <p className="quote-success">
+                  Thanks — your quote request is in. We&apos;ll be in touch soon.
+                </p>
+              ) : (
+                <form className="quote-form" onSubmit={onSubmit}>
+                  <label className="lux-form-field">
+                    <span>Name *</span>
+                    <input name="name" required className="lux-form-input" />
+                  </label>
+
+                  <div className="quote-form__row">
+                    <label className="lux-form-field">
+                      <span>Email *</span>
+                      <input name="email" type="email" required className="lux-form-input" />
+                    </label>
+                    <label className="lux-form-field">
+                      <span>Phone</span>
+                      <input name="phone" className="lux-form-input" />
+                    </label>
+                  </div>
+
+                  <label className="lux-form-field">
+                    <span>Vehicle</span>
+                    <input
+                      name="vehicle"
+                      placeholder="e.g. 2021 Ford Ranger Raptor"
+                      className="lux-form-input"
+                    />
+                  </label>
+
+                  <label className="lux-form-field">
+                    <span>Service</span>
+                    <select name="service" defaultValue={service || ''} className="lux-form-input">
+                      <option value="">Select…</option>
+                      <option value="lighting">Lighting</option>
+                      <option value="body-kits">Body Kits</option>
+                      <option value="wraps">Decals & Graphics</option>
+                      <option value="calipers">Caliper Painting</option>
+                      <option value="exhaust">Exhaust</option>
+                      <option value="product-inquiry">Product inquiry</option>
+                    </select>
+                  </label>
+
+                  <label className="lux-form-field">
+                    <span>Details *</span>
+                    <textarea
+                      name="message"
+                      required
+                      rows={5}
+                      defaultValue={product ? `I'm interested in: ${product}` : ''}
+                      className="lux-form-input lux-form-input--area"
+                    />
+                  </label>
+
+                  {error && <p className="quote-error">{error}</p>}
+
+                  <button
+                    type="submit"
+                    disabled={status === 'sending'}
+                    className="mc-btn mc-btn-primary quote-form__submit"
+                  >
+                    {status === 'sending' ? 'Sending…' : 'Request Quote'}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   )
 }

@@ -2,6 +2,22 @@ import { useEffect, useState } from 'react'
 import AdminPageShell from '../components/AdminPageShell'
 import { adminApi } from '../api'
 
+/** Map obsolete static HTML shop paths to the React /shop route in local form state only. */
+function normalizeSaleLink(link) {
+  const raw = (link || '').trim()
+  if (!raw) return '/shop'
+  const lowered = raw.toLowerCase()
+  if (
+    lowered === 'shop.html'
+    || lowered === '/shop.html'
+    || lowered === './shop.html'
+    || lowered === 'shop'
+  ) {
+    return '/shop'
+  }
+  return raw
+}
+
 export default function AdminSettings() {
   const [form, setForm] = useState({
     currency: 'AUD',
@@ -22,7 +38,7 @@ export default function AdminSettings() {
           currency: settings.currency || 'AUD',
           saleEnabled: !!settings.saleEnabled,
           saleText: settings.saleText || '',
-          saleLink: settings.saleLink || '/shop',
+          saleLink: normalizeSaleLink(settings.saleLink || '/shop'),
         })
         setCategories(cats)
       })
@@ -34,12 +50,16 @@ export default function AdminSettings() {
     setMsg('')
     setError('')
     try {
-      const saved = await adminApi.updateSettings(form)
+      const payload = {
+        ...form,
+        saleLink: normalizeSaleLink(form.saleLink),
+      }
+      const saved = await adminApi.updateSettings(payload)
       setForm({
         currency: saved.currency,
         saleEnabled: saved.saleEnabled,
         saleText: saved.saleText,
-        saleLink: saved.saleLink,
+        saleLink: normalizeSaleLink(saved.saleLink),
       })
       setMsg('Settings saved.')
     } catch (err) {
@@ -80,58 +100,63 @@ export default function AdminSettings() {
       lead="Control the site-wide sale bar and bulk discount prices."
     >
       <div className="admin-settings-grid">
-        <form onSubmit={saveSettings} className="mc-shell admin-panel lux-form" style={{ marginTop: 0, maxWidth: 'none' }}>
-          <h2>Sale bar</h2>
-          <label className="admin-check">
-            <input
-              type="checkbox"
-              checked={form.saleEnabled}
-              onChange={(e) => setForm({ ...form, saleEnabled: e.target.checked })}
-            />
-            Show sale bar on every page
+        <form onSubmit={saveSettings} className="admin-form-panel">
+          <h2 className="admin-form-panel__title">Sale bar</h2>
+          <label className="admin-switch-row">
+            <span className="admin-switch-row__label">Show sale bar on every page</span>
+            <span className="admin-switch">
+              <input
+                type="checkbox"
+                checked={form.saleEnabled}
+                onChange={(e) => setForm({ ...form, saleEnabled: e.target.checked })}
+              />
+              <span className="admin-switch__thumb" aria-hidden="true" />
+            </span>
           </label>
-          <label className="lux-field">
+          <label className="lux-form-field">
             <span>Bar text</span>
             <input
               value={form.saleText}
               onChange={(e) => setForm({ ...form, saleText: e.target.value })}
-              className="mc-input"
+              className="lux-form-input"
               maxLength={90}
             />
           </label>
-          <label className="lux-field">
+          <label className="lux-form-field">
             <span>Bar link</span>
             <input
               value={form.saleLink}
               onChange={(e) => setForm({ ...form, saleLink: e.target.value })}
-              className="mc-input"
+              className="lux-form-input"
             />
           </label>
-          <label className="lux-field">
+          <label className="lux-form-field">
             <span>Currency</span>
             <input
               value={form.currency}
               onChange={(e) => setForm({ ...form, currency: e.target.value })}
-              className="mc-input max-w-[120px]"
+              className="lux-form-input admin-input--narrow"
             />
           </label>
           {form.saleEnabled && form.saleText && (
-            <div className="mc-sale-bar rounded-[var(--mc-radius-sm)]">
+            <div className="admin-sale-preview">
               {form.saleText}
             </div>
           )}
-          <button type="submit" className="mc-btn mc-btn-primary">
-            Save settings
-          </button>
+          <div className="admin-form-actions">
+            <button type="submit" className="mc-btn mc-btn-primary">
+              Save settings
+            </button>
+          </div>
         </form>
 
-        <div className="mc-shell admin-panel lux-form" style={{ marginTop: 0, maxWidth: 'none' }}>
-          <h2>Bulk sale prices</h2>
-          <p className="text-sm text-mc-muted" style={{ marginTop: '-0.35rem' }}>
+        <div className="admin-form-panel">
+          <h2 className="admin-form-panel__title">Bulk sale prices</h2>
+          <p className="admin-form-panel__lead">
             Sets sale price from the normal price. Only use a crossed-out price you have genuinely charged.
           </p>
           <div className="lux-form__row">
-            <label className="lux-field">
+            <label className="lux-form-field">
               <span>Percent</span>
               <input
                 type="number"
@@ -139,12 +164,12 @@ export default function AdminSettings() {
                 max="90"
                 value={percent}
                 onChange={(e) => setPercent(e.target.value)}
-                className="mc-input"
+                className="lux-form-input"
               />
             </label>
-            <label className="lux-field">
+            <label className="lux-form-field">
               <span>Category</span>
-              <select value={category} onChange={(e) => setCategory(e.target.value)} className="mc-input">
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className="lux-form-input">
                 <option value="">All categories</option>
                 {categories.map((c) => (
                   <option key={c.slug} value={c.slug}>{c.label}</option>
@@ -152,7 +177,7 @@ export default function AdminSettings() {
               </select>
             </label>
           </div>
-          <div className="admin-actions" style={{ marginTop: 0 }}>
+          <div className="admin-form-actions">
             <button type="button" onClick={applySale} className="mc-btn mc-btn-primary">
               Apply sale %
             </button>
@@ -163,8 +188,8 @@ export default function AdminSettings() {
         </div>
       </div>
 
-      {msg && <p className="mt-4 text-sm text-mc-accent">{msg}</p>}
-      {error && <p className="mt-4 text-sm text-mc-danger">{error}</p>}
+      {msg && <p className="admin-inline-success">{msg}</p>}
+      {error && <p className="admin-inline-error">{error}</p>}
     </AdminPageShell>
   )
 }

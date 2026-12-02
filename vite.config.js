@@ -55,10 +55,8 @@ export default defineConfig({
         target: 'http://127.0.0.1:8765',
         changeOrigin: true,
       },
-      '/admin': {
-        target: 'http://127.0.0.1:8765',
-        changeOrigin: true,
-      },
+      // Do not proxy /admin — that path is the React shop admin SPA.
+      // Django's built-in admin remains at http://127.0.0.1:8765/admin/
       '/media': {
         target: 'http://127.0.0.1:8765',
         changeOrigin: true,

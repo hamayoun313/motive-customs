@@ -1,18 +1,65 @@
 import { Link } from 'react-router-dom'
 import { formatMoney, imageUrl } from '../api'
 
-export default function ProductCard({ product, currency = 'AUD' }) {
+export default function ProductCard({ product, currency = 'AUD', variant = 'default' }) {
   const badge = product.onSale ? 'Sale' : product.badge
   const price = product.onSale
     ? (
       <>
-        <s className="mr-2 text-mc-muted">{formatMoney(product.price, currency)}</s>
-        <span className="text-mc-accent">{formatMoney(product.salePrice, currency)}</span>
+        <s className="premium-product-price__was">{formatMoney(product.price, currency)}</s>
+        <span>{formatMoney(product.salePrice, currency)}</span>
       </>
       )
     : formatMoney(product.price, currency)
 
   const detailTo = `/shop/${product.id}`
+  const isPremium = variant === 'premium'
+  // Exhaust / catalogue contain flags: keep full product composition (no crop)
+  const isCollage = product.imageFit === 'contain' || product.category === 'exhaust'
+  const fitClass = isCollage ? 'is-contain' : 'is-cover'
+
+  if (isPremium) {
+    return (
+      <article className="product-card product-card--premium group">
+        <div className={`premium-product-media${isCollage ? ' premium-product-media--collage' : ''}`}>
+          <Link to={detailTo} className="premium-product-media__link" tabIndex={-1} aria-hidden="true">
+            {badge ? <span className="mc-badge absolute top-3 left-3 z-10">{badge}</span> : null}
+            <span className="premium-product-media__stage">
+              <img
+                src={imageUrl(product.image)}
+                alt={product.imageAlt || product.name}
+                className={fitClass}
+                style={product.imagePosition ? { objectPosition: product.imagePosition } : undefined}
+                loading="lazy"
+                decoding="async"
+                width="640"
+                height="640"
+              />
+            </span>
+          </Link>
+        </div>
+
+        <div className="premium-product-content">
+          <div className="premium-product-copy">
+            <div className="premium-product-category">{product.categoryLabel}</div>
+            <h3 className="premium-product-title">
+              <Link to={detailTo}>{product.name}</Link>
+            </h3>
+          </div>
+
+          <div className="premium-product-bottom">
+            <div className="premium-product-price">{price}</div>
+            <Link to={detailTo} className="premium-product-view">
+              View
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          </div>
+        </div>
+      </article>
+    )
+  }
 
   return (
     <article className="product-card group">
@@ -31,6 +78,9 @@ export default function ProductCard({ product, currency = 'AUD' }) {
             }`}
             style={product.imagePosition ? { objectPosition: product.imagePosition } : undefined}
             loading="lazy"
+            decoding="async"
+            width="640"
+            height="640"
           />
         </div>
       </Link>
@@ -40,9 +90,19 @@ export default function ProductCard({ product, currency = 'AUD' }) {
           <Link to={detailTo}>{product.name}</Link>
         </h3>
         <div className="product-card__meta">
-          <span className="product-card__price">{price}</span>
+          <span className="product-card__price">
+            {product.onSale ? (
+              <>
+                <s className="mr-2 text-mc-muted">{formatMoney(product.price, currency)}</s>
+                <span className="text-mc-accent">{formatMoney(product.salePrice, currency)}</span>
+              </>
+            ) : formatMoney(product.price, currency)}
+          </span>
           <Link to={detailTo} className="product-card__link">
-            View →
+            View
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </Link>
         </div>
       </div>

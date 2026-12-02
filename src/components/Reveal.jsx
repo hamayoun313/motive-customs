@@ -14,22 +14,38 @@ export default function Reveal({
     const el = ref.current
     if (!el) return undefined
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Fail-safe: keep content visible if motion is reduced or Observer unavailable
+    if (
+      typeof window === 'undefined'
+      || !('IntersectionObserver' in window)
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       setInView(true)
       return undefined
     }
 
+    let visible = false
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          visible = true
           setInView(true)
           io.unobserve(el)
         }
       },
-      { threshold: 0.14, rootMargin: '0px 0px -6% 0px' },
+      { threshold: 0.1, rootMargin: '0px 0px -4% 0px' },
     )
     io.observe(el)
-    return () => io.disconnect()
+
+    // Fail-safe: if never triggered (edge cases), reveal after idle
+    const fallback = window.setTimeout(() => {
+      if (!visible) setInView(true)
+    }, 2200)
+
+    return () => {
+      window.clearTimeout(fallback)
+      io.disconnect()
+    }
   }, [])
 
   return (
