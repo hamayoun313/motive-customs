@@ -22,7 +22,7 @@ const PILLARS = [
   {
     title: 'Finishing',
     text: 'Decals, caliper paint and exhaust systems that pull the whole build together.',
-    image: '/images/stock/caliper-paint.jpg',
+    image: '/images/stock/caliper-amg-real.jpg',
     to: '/services',
   },
 ]
@@ -137,12 +137,12 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="home-hero__media hero-enter__item" style={{ '--hero-delay': '100ms' }}>
+              <div className="home-hero__media home-hero__media--porsche hero-enter__item" style={{ '--hero-delay': '100ms' }}>
                 <img
-                  src="/images/stock/hero-car.jpg"
-                  alt="Customised vehicle at Motive Customs"
-                  width="960"
-                  height="720"
+                  src="/hero-porsche.webp?v=4"
+                  alt="Black Porsche 911 GT3 RS — Motive Customs hero"
+                  width="1024"
+                  height="512"
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"

@@ -27,7 +27,7 @@ const services = [
     id: 'calipers',
     title: 'Brake Caliper Painting',
     text: 'Calipers removed, cleaned and painted in a heat-resistant finish — any colour to match your build.',
-    image: '/images/stock/caliper-paint.jpg',
+    image: '/images/stock/caliper-amg-real.jpg',
     imageFit: 'cover',
   },
   {
