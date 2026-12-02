@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchCatalogue } from '../api'
 import ProductCard from '../components/ProductCard'
+import { useSiteContent } from '../content/ContentContext'
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -12,6 +13,7 @@ const FILTERS = [
 ]
 
 export default function Shop() {
+  const { shop } = useSiteContent()
   const [products, setProducts] = useState([])
   const [currency, setCurrency] = useState('AUD')
   const [filter, setFilter] = useState('all')
@@ -41,12 +43,12 @@ export default function Shop() {
         <div className="page-wrap">
           <div className="shop-hero__shell">
             <div className="shop-hero__inner mc-lux-readability hero-enter">
-              <p className="shop-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>Shop</p>
+              <p className="shop-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>{shop.eyebrow}</p>
               <h1 className="shop-hero__title hero-enter__item" style={{ '--hero-delay': '60ms' }}>
-                Parts, lighting &amp; graphics — sourced and tested by our build team.
+                {shop.title}
               </h1>
               <p className="shop-hero__lead hero-enter__item" style={{ '--hero-delay': '120ms' }}>
-                Every part is supplied and installed by our team. Ambient lighting and body kits are available for any make or model.
+                {shop.lead}
               </p>
             </div>
           </div>

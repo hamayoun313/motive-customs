@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import AdminLayout from './admin/AdminLayout'
 import { AdminAuthProvider } from './admin/AuthContext'
+import AdminContent from './admin/pages/Content'
 import AdminDashboard from './admin/pages/Dashboard'
 import AdminLeads from './admin/pages/Leads'
 import AdminLogin from './admin/pages/Login'
@@ -8,6 +9,7 @@ import AdminProductEdit from './admin/pages/ProductEdit'
 import AdminProducts from './admin/pages/Products'
 import AdminSettings from './admin/pages/Settings'
 import Layout from './components/Layout'
+import { ContentProvider } from './content/ContentContext'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import Customise from './pages/Customise'
@@ -29,48 +31,51 @@ function LegacyManageRedirect() {
 export default function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/admin/login"
-            element={(
-              <AdminAuthProvider>
-                <AdminLogin />
-              </AdminAuthProvider>
-            )}
-          />
-          <Route
-            path="/admin"
-            element={(
-              <AdminAuthProvider>
-                <AdminLayout />
-              </AdminAuthProvider>
-            )}
-          >
-            <Route index element={<AdminDashboard />} />
-            <Route path="products" element={<AdminProducts />} />
-            <Route path="products/:slug" element={<AdminProductEdit />} />
-            <Route path="leads" element={<AdminLeads />} />
-            <Route path="settings" element={<AdminSettings />} />
-            <Route path="*" element={<Navigate to="/admin" replace />} />
-          </Route>
+      <ContentProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route
+              path="/admin/login"
+              element={(
+                <AdminAuthProvider>
+                  <AdminLogin />
+                </AdminAuthProvider>
+              )}
+            />
+            <Route
+              path="/admin"
+              element={(
+                <AdminAuthProvider>
+                  <AdminLayout />
+                </AdminAuthProvider>
+              )}
+            >
+              <Route index element={<AdminDashboard />} />
+              <Route path="products" element={<AdminProducts />} />
+              <Route path="products/:slug" element={<AdminProductEdit />} />
+              <Route path="leads" element={<AdminLeads />} />
+              <Route path="content" element={<AdminContent />} />
+              <Route path="settings" element={<AdminSettings />} />
+              <Route path="*" element={<Navigate to="/admin" replace />} />
+            </Route>
 
-          {/* Legacy aliases — /manage/* → /admin/* */}
-          <Route path="/manage/*" element={<LegacyManageRedirect />} />
+            {/* Legacy aliases — /manage/* → /admin/* */}
+            <Route path="/manage/*" element={<LegacyManageRedirect />} />
 
-          <Route element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="services" element={<Services />} />
-            <Route path="shop" element={<Shop />} />
-            <Route path="shop/:slug" element={<ProductDetail />} />
-            <Route path="customise" element={<Customise />} />
-            <Route path="about" element={<About />} />
-            <Route path="contact" element={<Contact />} />
-            <Route path="quote" element={<Quote />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+            <Route element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route path="services" element={<Services />} />
+              <Route path="shop" element={<Shop />} />
+              <Route path="shop/:slug" element={<ProductDetail />} />
+              <Route path="customise" element={<Customise />} />
+              <Route path="about" element={<About />} />
+              <Route path="contact" element={<Contact />} />
+              <Route path="quote" element={<Quote />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </ContentProvider>
     </ThemeProvider>
   )
 }

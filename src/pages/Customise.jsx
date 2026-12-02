@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { createLead } from '../api'
+import { useSiteContent } from '../content/ContentContext'
 
 const UPGRADES = [
   { key: 'ambient', label: 'Ambient Lighting', group: 'Lighting' },
@@ -53,6 +54,7 @@ function TileCheckIcon() {
 }
 
 export default function Customise() {
+  const { customise } = useSiteContent()
   const [params] = useSearchParams()
   const preset = useMemo(
     () => new Set((params.get('upgrade') || '').split(',').map((s) => s.trim()).filter(Boolean)),
@@ -125,12 +127,12 @@ export default function Customise() {
         <div className="page-wrap">
           <div className="customise-hero__shell">
             <div className="customise-hero__inner mc-lux-readability hero-enter">
-              <p className="customise-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>Customise</p>
+              <p className="customise-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>{customise.eyebrow}</p>
               <h1 className="customise-hero__title hero-enter__item" style={{ '--hero-delay': '60ms' }}>
-                Customise your car, any make, any model.
+                {customise.title}
               </h1>
               <p className="customise-hero__lead hero-enter__item" style={{ '--hero-delay': '120ms' }}>
-                Pick your car, choose upgrades and tell us the look. We&apos;ll reply with an itemised AUD quote.
+                {customise.lead}
               </p>
             </div>
           </div>

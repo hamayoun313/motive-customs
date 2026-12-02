@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { createLead } from '../api'
+import { useSiteContent } from '../content/ContentContext'
 
 export default function Quote() {
+  const { quote } = useSiteContent()
   const [params] = useSearchParams()
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
@@ -40,10 +42,10 @@ export default function Quote() {
         <div className="page-wrap">
           <div className="quote-hero__shell">
             <div className="quote-hero__inner mc-lux-readability hero-enter">
-              <p className="quote-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>Quote</p>
-              <h1 className="quote-hero__title hero-enter__item" style={{ '--hero-delay': '60ms' }}>Get your custom quote.</h1>
+              <p className="quote-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>{quote.eyebrow}</p>
+              <h1 className="quote-hero__title hero-enter__item" style={{ '--hero-delay': '60ms' }}>{quote.title}</h1>
               <p className="quote-hero__lead hero-enter__item" style={{ '--hero-delay': '120ms' }}>
-                Tell us what you want done — we usually reply within 48 hours with an itemised AUD quote.
+                {quote.lead}
               </p>
             </div>
           </div>
@@ -116,7 +118,7 @@ export default function Quote() {
                     disabled={status === 'sending'}
                     className="mc-btn mc-btn-primary quote-form__submit"
                   >
-                    {status === 'sending' ? 'Sending…' : 'Request Quote'}
+                    {status === 'sending' ? 'Sending…' : (quote.button || 'Request Quote')}
                   </button>
                 </form>
               )}

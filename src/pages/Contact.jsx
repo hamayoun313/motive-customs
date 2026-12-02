@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { createLead } from '../api'
 import Reveal from '../components/Reveal'
+import { useSiteContent } from '../content/ContentContext'
 
 export default function Contact() {
+  const { contact, site } = useSiteContent()
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
 
@@ -27,18 +29,20 @@ export default function Contact() {
     }
   }
 
+  const mapQuery = encodeURIComponent(site.address || 'Dandenong VIC')
+
   return (
     <div className="contact-page">
       <section className="contact-hero">
         <div className="page-wrap">
           <div className="contact-hero__shell">
             <div className="contact-hero__inner mc-lux-readability hero-enter">
-              <p className="contact-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>Contact</p>
+              <p className="contact-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>{contact.eyebrow}</p>
               <h1 className="contact-hero__title hero-enter__item" style={{ '--hero-delay': '60ms' }}>
-                Come see the shop, or send us a message.
+                {contact.title}
               </h1>
               <p className="contact-hero__lead hero-enter__item" style={{ '--hero-delay': '120ms' }}>
-                Walk-ins welcome during shop hours — or reach out below and we&apos;ll respond within one business day.
+                {contact.lead}
               </p>
             </div>
           </div>
@@ -49,48 +53,48 @@ export default function Contact() {
         <div className="page-wrap">
           <Reveal className="contact-workspace">
             <aside className="contact-info">
-              <p className="contact-info__eyebrow">Get In Touch</p>
-              <h2 className="contact-info__title">Shop Information</h2>
+              <p className="contact-info__eyebrow">{contact.infoEyebrow}</p>
+              <h2 className="contact-info__title">{contact.infoTitle}</h2>
 
               <div className="contact-tiles">
                 <div className="contact-tile">
                   <p className="contact-tile__label">Address</p>
-                  <p className="contact-tile__value">21 Ingrid Street, Dandenong VIC 3175</p>
+                  <p className="contact-tile__value">{site.address}</p>
                 </div>
                 <div className="contact-tile">
                   <p className="contact-tile__label">Phone</p>
                   <p className="contact-tile__value">
-                    <a href="tel:+61469821658">0469 821 658</a>
+                    <a href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a>
                   </p>
                 </div>
                 <div className="contact-tile">
                   <p className="contact-tile__label">Email</p>
                   <p className="contact-tile__value contact-tile__value--break">
-                    <a href="mailto:mehdibabayi2001@gmail.com">mehdibabayi2001@gmail.com</a>
+                    <a href={`mailto:${site.email}`}>{site.email}</a>
                   </p>
                 </div>
                 <div className="contact-tile">
                   <p className="contact-tile__label">Hours</p>
                   <p className="contact-tile__value">
-                    In-Person: 6:00 AM – 6:00 PM, Every Day
+                    {site.hoursInPerson}
                     <br />
-                    Online: Open 24/7
+                    {site.hoursOnline}
                   </p>
                 </div>
               </div>
 
               <div className="contact-map">
                 <iframe
-                  title="Motive Customs map"
-                  src="https://www.google.com/maps?q=21+Ingrid+Street,+Dandenong+VIC+3175&output=embed"
+                  title={`${site.businessName || 'Motive Customs'} map`}
+                  src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
                   loading="lazy"
                 />
               </div>
             </aside>
 
             <div className="contact-form-panel">
-              <p className="contact-form-panel__eyebrow">Send A Message</p>
-              <h2 className="contact-form-panel__title">We&apos;ll get back to you fast.</h2>
+              <p className="contact-form-panel__eyebrow">{contact.formEyebrow}</p>
+              <h2 className="contact-form-panel__title">{contact.formTitle}</h2>
 
               {status === 'ok' ? (
                 <p className="contact-success">
@@ -120,7 +124,7 @@ export default function Contact() {
                     disabled={status === 'sending'}
                     className="mc-btn mc-btn-primary contact-form__submit"
                   >
-                    {status === 'sending' ? 'Sending…' : 'Send Message'}
+                    {status === 'sending' ? 'Sending…' : contact.formButton}
                   </button>
                 </form>
               )}

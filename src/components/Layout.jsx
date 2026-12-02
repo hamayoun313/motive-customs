@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { fetchCatalogue } from '../api'
+import { useSiteContent } from '../content/ContentContext'
 import ThemeToggle from './ThemeToggle'
 
 const nav = [
@@ -28,6 +29,7 @@ function BrandMark({ className = '' }) {
 }
 
 export default function Layout() {
+  const { site } = useSiteContent()
   const [menuOpen, setMenuOpen] = useState(false)
   const [menuMounted, setMenuMounted] = useState(false)
   const [menuShown, setMenuShown] = useState(false)
@@ -172,9 +174,7 @@ export default function Layout() {
             <div className="site-footer__grid">
               <div className="site-footer__brand">
                 <BrandMark className="mb-5" />
-                <p>
-                  Premium automotive customization — lighting, body kits, decals & graphics and brake caliper painting, built in-house.
-                </p>
+                <p>{site.footerBlurb}</p>
               </div>
               <div>
                 <h5 className="site-footer__heading">Company</h5>
@@ -188,24 +188,22 @@ export default function Layout() {
               <div>
                 <h5 className="site-footer__heading">Services</h5>
                 <ul className="site-footer__list">
-                  <li><Link to="/services">Lighting</Link></li>
-                  <li><Link to="/services">Body Kits</Link></li>
-                  <li><Link to="/services">Decals & Graphics</Link></li>
-                  <li><Link to="/services">Caliper Painting</Link></li>
-                  <li><Link to="/services">Exhaust Systems</Link></li>
+                  {(site.serviceLabels || []).map((label) => (
+                    <li key={label}><Link to="/services">{label}</Link></li>
+                  ))}
                 </ul>
               </div>
               <div>
                 <h5 className="site-footer__heading">Contact</h5>
                 <ul className="site-footer__list">
-                  <li>21 Ingrid Street, Dandenong VIC 3175</li>
-                  <li><a href="tel:+61469821658">0469 821 658</a></li>
-                  <li className="break-all"><a href="mailto:mehdibabayi2001@gmail.com">mehdibabayi2001@gmail.com</a></li>
+                  <li>{site.address}</li>
+                  <li><a href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a></li>
+                  <li className="break-all"><a href={`mailto:${site.email}`}>{site.email}</a></li>
                 </ul>
               </div>
             </div>
             <div className="site-footer__bottom">
-              © {new Date().getFullYear()} Motive Customs. All rights reserved.
+              © {new Date().getFullYear()} {site.businessName || 'Motive Customs'}. All rights reserved.
             </div>
           </div>
         </div>

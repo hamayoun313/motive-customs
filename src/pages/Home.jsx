@@ -3,72 +3,34 @@ import { Link } from 'react-router-dom'
 import { fetchCatalogue } from '../api'
 import ProductCard from '../components/ProductCard'
 import Reveal from '../components/Reveal'
+import { useSiteContent } from '../content/ContentContext'
 
-const MARQUEE = ['Body Kits', 'Lighting Upgrades', 'Decals & Graphics', 'Caliper Painting', 'Exhaust', 'Custom Builds']
-
-const PILLARS = [
-  {
-    title: 'Lighting',
-    text: 'Ambient kits, DRL modules and spotlights — wired clean so it looks factory.',
-    image: '/images/stock/led-showroom.jpg',
-    to: '/services',
-  },
-  {
-    title: 'Body Kits',
-    text: 'Lips, spoilers, diffusers and grilles fitted with panel gaps checked at every stage.',
-    image: '/images/stock/widebody.jpg',
-    to: '/services',
-  },
-  {
-    title: 'Finishing',
-    text: 'Decals, caliper paint and exhaust systems that pull the whole build together.',
-    image: '/images/stock/caliper-amg-real.jpg',
-    to: '/services',
-  },
-]
-
-const PROOF = [
-  {
-    num: '2+',
-    label: 'Years Building',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.25" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    num: '100+',
-    label: 'Vehicles Done',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M4 15.5h16v2.25a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 17.75V15.5z" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M6.5 15.5l1.4-5.2A2 2 0 019.8 8.5h4.4a2 2 0 011.9 1.8l1.4 5.2" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-        <circle cx="7.5" cy="17.25" r="1" fill="currentColor" />
-        <circle cx="16.5" cy="17.25" r="1" fill="currentColor" />
-      </svg>
-    ),
-  },
-  {
-    num: '100%',
-    label: 'In-House Builds',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M4.5 10.5 12 5l7.5 5.5V19a1 1 0 01-1 1h-4.5v-5h-4v5H5.5a1 1 0 01-1-1v-8.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    num: '5★',
-    label: 'Client Rated',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 4.5l2.2 4.45 4.9.72-3.55 3.46.84 4.88L12 15.7l-4.39 2.31.84-4.88L4.9 9.67l4.9-.72L12 4.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-]
+const PROOF_ICONS = {
+  years: (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.25" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  vehicles: (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 15.5h16v2.25a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 17.75V15.5z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M6.5 15.5l1.4-5.2A2 2 0 019.8 8.5h4.4a2 2 0 011.9 1.8l1.4 5.2" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx="7.5" cy="17.25" r="1" fill="currentColor" />
+      <circle cx="16.5" cy="17.25" r="1" fill="currentColor" />
+    </svg>
+  ),
+  inhouse: (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4.5 10.5 12 5l7.5 5.5V19a1 1 0 01-1 1h-4.5v-5h-4v5H5.5a1 1 0 01-1-1v-8.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  ),
+  rated: (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 4.5l2.2 4.45 4.9.72-3.55 3.46.84 4.88L12 15.7l-4.39 2.31.84-4.88L4.9 9.67l4.9-.72L12 4.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  ),
+}
 
 function CheckIcon() {
   return (
@@ -97,6 +59,7 @@ function BuildIcon() {
 }
 
 export default function Home() {
+  const { home } = useSiteContent()
   const [featured, setFeatured] = useState([])
   const [currency, setCurrency] = useState('AUD')
 
@@ -110,6 +73,10 @@ export default function Home() {
       .catch(() => {})
   }, [])
 
+  const marquee = home.marquee || []
+  const proof = home.proof || []
+  const pillars = home.pillars || []
+
   return (
     <>
       <section className="home-hero">
@@ -118,29 +85,31 @@ export default function Home() {
             <div className="home-hero__surface" aria-hidden="true" />
             <div className="home-hero__grid">
               <div className="home-hero__copy hero-enter">
-                <p className="eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>Motive Customs</p>
+                <p className="eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>{home.heroEyebrow}</p>
                 <h1 className="hero-enter__item" style={{ '--hero-delay': '60ms' }}>
-                  Built for the <em>driven.</em>
+                  {home.heroTitleBefore}
                   {' '}
-                  Styled without limits.
+                  <em>{home.heroTitleEm}</em>
+                  {' '}
+                  {home.heroTitleAfter}
                 </h1>
                 <p className="home-hero__lead hero-enter__item" style={{ '--hero-delay': '120ms' }}>
-                  Premium automotive customization — lighting, body kits, decals & graphics, caliper paint and exhaust, supplied and installed in-house.
+                  {home.heroLead}
                 </p>
                 <div className="home-hero__actions hero-enter__item" style={{ '--hero-delay': '180ms' }}>
                   <Link to="/quote" className="mc-btn mc-btn-primary">
-                    Get A Quote <ArrowIcon />
+                    {home.heroPrimaryCta} <ArrowIcon />
                   </Link>
                   <Link to="/customise" className="mc-btn mc-btn-ghost">
-                    <BuildIcon /> Custom Builds
+                    <BuildIcon /> {home.heroSecondaryCta}
                   </Link>
                 </div>
               </div>
 
               <div className="home-hero__media home-hero__media--porsche hero-enter__item" style={{ '--hero-delay': '100ms' }}>
                 <img
-                  src="/hero-porsche.webp?v=4"
-                  alt="Black Porsche 911 GT3 RS — Motive Customs hero"
+                  src={home.heroImage || '/hero-porsche.webp'}
+                  alt={home.heroImageAlt || 'Motive Customs hero'}
                   width="1024"
                   height="512"
                   loading="eager"
@@ -152,9 +121,11 @@ export default function Home() {
           </div>
 
           <Reveal className="home-proof" aria-label="Shop credentials">
-            {PROOF.map((item, i) => (
-              <div key={item.label} className="home-proof__item" style={{ transitionDelay: `${i * 50}ms` }}>
-                <div className="home-proof__icon" aria-hidden="true">{item.icon}</div>
+            {proof.map((item, i) => (
+              <div key={item.id || item.label} className="home-proof__item" style={{ transitionDelay: `${i * 50}ms` }}>
+                <div className="home-proof__icon" aria-hidden="true">
+                  {PROOF_ICONS[item.id] || PROOF_ICONS.years}
+                </div>
                 <div className="home-proof__text">
                   <strong>{item.num}</strong>
                   <span>{item.label}</span>
@@ -168,7 +139,7 @@ export default function Home() {
       <div className="page-wrap">
         <div className="marquee-bar" aria-hidden="true">
           <div className="marquee-track">
-            {[...MARQUEE, ...MARQUEE, ...MARQUEE, ...MARQUEE].map((label, i) => (
+            {[...marquee, ...marquee, ...marquee, ...marquee].map((label, i) => (
               <span key={`${label}-${i}`}><b>{label}</b></span>
             ))}
           </div>
@@ -180,13 +151,13 @@ export default function Home() {
           <div className="mc-shell home-section__shell">
             <div className="home-section__head">
               <div>
-                <p className="eyebrow">What We Build</p>
-                <h2 className="home-section__title">Three lanes. One standard.</h2>
+                <p className="eyebrow">{home.lanesEyebrow}</p>
+                <h2 className="home-section__title">{home.lanesTitle}</h2>
               </div>
-              <Link to="/services" className="home-text-link mc-soft-link">View all services →</Link>
+              <Link to="/services" className="home-text-link mc-soft-link">{home.lanesLink}</Link>
             </div>
             <div className="home-lanes">
-              {PILLARS.map((item) => (
+              {pillars.map((item) => (
                 <article key={item.title} className="home-lane">
                   <div className="home-lane__media">
                     <img src={item.image} alt="" loading="lazy" decoding="async" width="640" height="400" />
@@ -196,7 +167,7 @@ export default function Home() {
                       <h3>{item.title}</h3>
                       <p>{item.text}</p>
                     </div>
-                    <Link to={item.to} className="home-lane__go" aria-label={`${item.title} services`}>
+                    <Link to={item.to || '/services'} className="home-lane__go" aria-label={`${item.title} services`}>
                       <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
                         <path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
@@ -213,10 +184,10 @@ export default function Home() {
         <div className="page-wrap">
           <Reveal className="home-section__head home-section__head--bare">
             <div>
-              <p className="eyebrow">From The Shop</p>
-              <h2 className="home-section__title home-section__title--wide">Featured builds & parts</h2>
+              <p className="eyebrow">{home.featuredEyebrow}</p>
+              <h2 className="home-section__title home-section__title--wide">{home.featuredTitle}</h2>
             </div>
-            <Link to="/shop" className="home-text-link mc-soft-link">View catalogue →</Link>
+            <Link to="/shop" className="home-text-link mc-soft-link">{home.featuredLink}</Link>
           </Reveal>
           <div className="home-catalogue">
             {featured.map((p, i) => (
@@ -233,7 +204,7 @@ export default function Home() {
           <div className="home-workshop">
             <div className="home-workshop__media">
               <img
-                src="/images/stock/garage-workshop.jpg"
+                src={home.workshopImage}
                 alt="Motive Customs workshop"
                 loading="lazy"
                 decoding="async"
@@ -242,23 +213,19 @@ export default function Home() {
               />
             </div>
             <div className="home-workshop__copy">
-              <p className="eyebrow home-workshop__eyebrow">Any Make. Any Model.</p>
-              <h2 className="home-section__title home-workshop__title">
-                Ambient lighting & body kits for every driveway.
-              </h2>
-              <p className="home-workshop__lead">
-                Ute, sedan, SUV or hatch — we plan the look around your car, then supply and install with fitment checked at every stage.
-              </p>
+              <p className="eyebrow home-workshop__eyebrow">{home.workshopEyebrow}</p>
+              <h2 className="home-section__title home-workshop__title">{home.workshopTitle}</h2>
+              <p className="home-workshop__lead">{home.workshopLead}</p>
               <ul className="check-list home-workshop__checks">
-                <li><CheckIcon /> Supplied & installed in-house</li>
-                <li><CheckIcon /> Itemised quote in AUD</li>
-                <li><CheckIcon /> Walk-ins welcome in Dandenong, VIC</li>
+                {(home.workshopChecks || []).map((line) => (
+                  <li key={line}><CheckIcon /> {line}</li>
+                ))}
               </ul>
               <div className="home-workshop__actions">
                 <Link to="/customise" className="mc-btn mc-btn-primary mc-btn-lg">
-                  Customise My Car <ArrowIcon />
+                  {home.workshopPrimaryCta} <ArrowIcon />
                 </Link>
-                <Link to="/about" className="mc-btn mc-btn-ghost mc-btn-lg">Our story</Link>
+                <Link to="/about" className="mc-btn mc-btn-ghost mc-btn-lg">{home.workshopSecondaryCta}</Link>
               </div>
             </div>
           </div>
@@ -268,15 +235,11 @@ export default function Home() {
       <Reveal as="section" className="home-section home-section--cta">
         <div className="page-wrap">
           <div className="home-cta">
-            <p className="eyebrow home-cta__eyebrow">Start Your Build</p>
-            <h2 className="home-section__title home-cta__title">
-              Tell us the car. We&apos;ll engineer the identity.
-            </h2>
-            <p className="home-cta__lead">
-              Send a quote or use the customise wizard — we usually reply within 48 hours with an itemised plan.
-            </p>
+            <p className="eyebrow home-cta__eyebrow">{home.ctaEyebrow}</p>
+            <h2 className="home-section__title home-cta__title">{home.ctaTitle}</h2>
+            <p className="home-cta__lead">{home.ctaLead}</p>
             <Link to="/quote" className="mc-btn mc-btn-primary mc-btn-lg home-cta__btn">
-              Get A Quote <ArrowIcon />
+              {home.ctaButton} <ArrowIcon />
             </Link>
           </div>
         </div>

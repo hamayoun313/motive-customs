@@ -38,6 +38,17 @@ const links = [
     ),
   },
   {
+    to: '/admin/content',
+    label: 'Site Content',
+    hint: 'Pages & copy',
+    icon: (
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+        <path d="M5 3.5h10v13H5V3.5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+        <path d="M7.5 7h5M7.5 10h5M7.5 13h3.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
     to: '/admin/settings',
     label: 'Sale & Settings',
     hint: 'Controls',
@@ -54,6 +65,7 @@ const titles = {
   '/admin': 'Dashboard',
   '/admin/products': 'Products',
   '/admin/leads': 'Leads',
+  '/admin/content': 'Site Content',
   '/admin/settings': 'Sale & Settings',
 }
 

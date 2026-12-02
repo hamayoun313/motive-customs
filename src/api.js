@@ -21,6 +21,10 @@ export function fetchCatalogue() {
   return request('/catalogue/')
 }
 
+export function fetchSiteContent() {
+  return request('/content/')
+}
+
 export function fetchProducts(params = {}) {
   const q = new URLSearchParams(params).toString()
   return request(`/products/${q ? `?${q}` : ''}`)

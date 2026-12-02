@@ -1,61 +1,27 @@
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
-
-const services = [
-  {
-    id: 'lighting',
-    title: 'Lighting Upgrades',
-    text: 'LED headlight upgrades and interior ambient lighting for any make and model — wired and finished to look factory.',
-    image: '/images/stock/led-showroom.jpg',
-    imageFit: 'cover',
-  },
-  {
-    id: 'body-kits',
-    title: 'Body Kits & Styling',
-    text: 'Spoilers, diffusers, front lips and grilles sourced and fitted with panel gaps checked at every stage.',
-    image: '/images/stock/widebody.jpg',
-    imageFit: 'cover',
-  },
-  {
-    id: 'wraps',
-    title: 'Decals & Graphics',
-    text: 'Cut-vinyl stripe kits and cargo graphics designed around your vehicle’s panel lines, installed in-house.',
-    image: '/images/stock/decal-cutting.jpg',
-    imageFit: 'cover',
-  },
-  {
-    id: 'calipers',
-    title: 'Brake Caliper Painting',
-    text: 'Calipers removed, cleaned and painted in a heat-resistant finish — any colour to match your build.',
-    image: '/images/stock/caliper-amg-real.jpg',
-    imageFit: 'cover',
-  },
-  {
-    id: 'exhaust',
-    title: 'Exhaust Systems',
-    text: 'Cat-back and full systems supplied and installed for Ranger Raptor, Hilux and more.',
-    image: '/images/stock/exhaust-raptor.jpg',
-    imageFit: 'contain',
-  },
-]
+import { useSiteContent } from '../content/ContentContext'
 
 export default function Services() {
+  const { services } = useSiteContent()
+  const items = services.items || []
+
   return (
     <div className="services-page">
       <section className="services-hero">
         <div className="page-wrap">
           <div className="services-hero__shell">
             <div className="services-hero__inner mc-lux-readability hero-enter">
-              <p className="services-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>Services</p>
+              <p className="services-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>{services.eyebrow}</p>
               <h1 className="services-hero__title hero-enter__item" style={{ '--hero-delay': '60ms' }}>
-                Every build starts with a service plan, not a guess.
+                {services.title}
               </h1>
               <p className="services-hero__lead hero-enter__item" style={{ '--hero-delay': '120ms' }}>
-                Five core services, supplied and installed in-house, from first consult to final detail.
+                {services.lead}
               </p>
               <div className="services-hero__actions hero-enter__item" style={{ '--hero-delay': '180ms' }}>
-                <Link to="/quote" className="mc-btn mc-btn-primary">Get A Quote</Link>
-                <Link to="/customise" className="mc-btn mc-btn-ghost">Custom Builds</Link>
+                <Link to="/quote" className="mc-btn mc-btn-primary">{services.primaryCta}</Link>
+                <Link to="/customise" className="mc-btn mc-btn-ghost">{services.secondaryCta}</Link>
               </div>
             </div>
           </div>
@@ -64,7 +30,7 @@ export default function Services() {
 
       <section className="services-list">
         <div className="page-wrap services-list__stack">
-          {services.map((s, i) => (
+          {items.map((s, i) => (
             <Reveal
               key={s.id}
               as="article"
@@ -99,15 +65,11 @@ export default function Services() {
         <div className="page-wrap">
           <Reveal className="services-cta__shell">
             <div className="services-cta__inner mc-lux-readability">
-              <p className="services-cta__eyebrow">Start Your Build</p>
-              <h2 className="services-cta__title">
-                Tell us the car. We&apos;ll shape the service plan.
-              </h2>
-              <p className="services-cta__lead">
-                Send a quote with the service you need — we usually reply within 48 hours with an itemised AUD plan.
-              </p>
+              <p className="services-cta__eyebrow">{services.ctaEyebrow}</p>
+              <h2 className="services-cta__title">{services.ctaTitle}</h2>
+              <p className="services-cta__lead">{services.ctaLead}</p>
               <Link to="/quote" className="mc-btn mc-btn-primary mc-btn-cta">
-                Get A Quote
+                {services.ctaButton}
               </Link>
             </div>
           </Reveal>

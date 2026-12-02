@@ -65,6 +65,9 @@ export const adminApi = {
   settings: () => adminRequest('/manage/settings/'),
   updateSettings: (payload) =>
     adminRequest('/manage/settings/', { method: 'PATCH', body: JSON.stringify(payload) }),
+  content: () => adminRequest('/manage/content/'),
+  updateContent: (pages) =>
+    adminRequest('/manage/content/', { method: 'PUT', body: JSON.stringify({ pages }) }),
   bulkSale: (payload) =>
     adminRequest('/manage/sale/', { method: 'POST', body: JSON.stringify(payload) }),
   leads: (params = {}) => {

@@ -268,9 +268,7 @@ See `.env.example` in the backend repo. Critical keys for deploy:
 | `DJANGO_ALLOWED_HOSTS` | Your API hostnames |
 | `CORS_ALLOWED_ORIGINS` | Your frontend origin(s) |
 | `POSTGRES_*` | Optional; omit to keep SQLite |
-| `RESEND_API_KEY` / SMTP | Lead email notifications |
-| `LEAD_NOTIFY_EMAIL` | Inbox for new leads |
-| `DEFAULT_FROM_EMAIL` | Verified sender domain |
+| Email / Resend | Already baked into backend settings — no frontend env; host env optional |
 
 Example CORS for a Vercel frontend + API subdomain:
 
