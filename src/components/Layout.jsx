@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { fetchCatalogue } from '../api'
 import { useSiteContent } from '../content/ContentContext'
+import CartLink from './CartLink'
 import ThemeToggle from './ThemeToggle'
 
 const nav = [
@@ -103,6 +104,7 @@ export default function Layout() {
           </nav>
 
           <div className="site-header__actions">
+            <CartLink />
             <ThemeToggle />
             <Link to="/quote" className="mc-btn mc-btn-primary site-header__cta">
               Get A Quote
@@ -153,6 +155,13 @@ export default function Layout() {
                   {item.label}
                 </NavLink>
               ))}
+              <NavLink
+                to="/cart"
+                className={({ isActive }) => `mobile-nav__link${isActive ? ' is-active' : ''}`}
+                onClick={() => setMenuOpen(false)}
+              >
+                Bag
+              </NavLink>
             </nav>
             <Link to="/quote" className="mc-btn mc-btn-primary mobile-nav__quote" onClick={() => setMenuOpen(false)}>
               Get A Quote

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { fetchCatalogue, fetchProduct, formatMoney, imageUrl } from '../api'
+import { payableAmount } from '../cart/CartContext'
+import AddToBag from '../components/AddToBag'
 
 export default function ProductDetail() {
   const { slug } = useParams()
@@ -8,6 +10,7 @@ export default function ProductDetail() {
   const [currency, setCurrency] = useState('AUD')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [quantity, setQuantity] = useState(1)
 
   useEffect(() => {
     setLoading(true)
@@ -22,6 +25,7 @@ export default function ProductDetail() {
       })
       .catch((err) => setError(err.message || 'Product not found'))
       .finally(() => setLoading(false))
+    setQuantity(1)
   }, [slug])
 
   const customiseTo = product?.inquireUrl
@@ -40,6 +44,7 @@ export default function ProductDetail() {
     : formatMoney(product?.price, currency)
 
   const fitContain = product?.imageFit === 'contain' || product?.category === 'exhaust'
+  const canBuy = product ? payableAmount(product) != null : false
 
   return (
     <div className="product-detail-page">
@@ -113,8 +118,21 @@ export default function ProductDetail() {
                     ))}
                   </ul>
                 )}
+                {canBuy && (
+                  <div className="bag-qty">
+                    <span>Quantity</span>
+                    <div>
+                      <button type="button" onClick={() => setQuantity((n) => Math.max(1, n - 1))} aria-label="Decrease quantity" disabled={quantity <= 1}>−</button>
+                      <span>{quantity}</span>
+                      <button type="button" onClick={() => setQuantity((n) => Math.min(9, n + 1))} aria-label="Increase quantity" disabled={quantity >= 9}>+</button>
+                    </div>
+                  </div>
+                )}
                 <div className="product-detail__actions">
-                  <Link to={ctaTo} className="mc-btn mc-btn-primary">
+                  {canBuy && (
+                    <AddToBag product={product} currency={currency} quantity={quantity} />
+                  )}
+                  <Link to={ctaTo} className={`mc-btn ${canBuy ? 'mc-btn-ghost' : 'mc-btn-primary'}`}>
                     {customiseTo ? 'Customise / Enquire' : 'Request Quote'}
                   </Link>
                   <Link to="/shop" className="mc-btn mc-btn-ghost">Back to Shop</Link>

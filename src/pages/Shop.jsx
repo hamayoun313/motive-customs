@@ -42,7 +42,7 @@ export default function Shop() {
       <section className="shop-hero">
         <div className="page-wrap">
           <div className="shop-hero__shell">
-            <div className="shop-hero__inner mc-lux-readability hero-enter">
+            <div className="shop-hero__inner hero-enter">
               <p className="shop-hero__eyebrow hero-enter__item" style={{ '--hero-delay': '0ms' }}>{shop.eyebrow}</p>
               <h1 className="shop-hero__title hero-enter__item" style={{ '--hero-delay': '60ms' }}>
                 {shop.title}

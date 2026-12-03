@@ -8,6 +8,7 @@ import AdminLogin from './admin/pages/Login'
 import AdminProductEdit from './admin/pages/ProductEdit'
 import AdminProducts from './admin/pages/Products'
 import AdminSettings from './admin/pages/Settings'
+import { CartProvider } from './cart/CartContext'
 import Layout from './components/Layout'
 import { ContentProvider } from './content/ContentContext'
 import About from './pages/About'
@@ -15,6 +16,9 @@ import Contact from './pages/Contact'
 import Customise from './pages/Customise'
 import Home from './pages/Home'
 import ProductDetail from './pages/ProductDetail'
+import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
+import CheckoutComplete from './pages/CheckoutComplete'
 import Quote from './pages/Quote'
 import Services from './pages/Services'
 import Shop from './pages/Shop'
@@ -32,6 +36,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <ContentProvider>
+        <CartProvider>
         <BrowserRouter>
           <Routes>
             <Route
@@ -67,6 +72,9 @@ export default function App() {
               <Route path="services" element={<Services />} />
               <Route path="shop" element={<Shop />} />
               <Route path="shop/:slug" element={<ProductDetail />} />
+              <Route path="cart" element={<Cart />} />
+              <Route path="checkout" element={<Checkout />} />
+              <Route path="checkout/complete" element={<CheckoutComplete />} />
               <Route path="customise" element={<Customise />} />
               <Route path="about" element={<About />} />
               <Route path="contact" element={<Contact />} />
@@ -75,6 +83,7 @@ export default function App() {
             </Route>
           </Routes>
         </BrowserRouter>
+        </CartProvider>
       </ContentProvider>
     </ThemeProvider>
   )
