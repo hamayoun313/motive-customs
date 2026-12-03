@@ -2726,11 +2726,11 @@ html[data-theme="dark"] .services-item__media {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 @media (min-width: 1024px) {
-  .services-item__media {
+.services-item__media {
     aspect-ratio: auto;
     height: 100%;
     align-self: stretch;
-  }
+}
 }
 .services-item__media img {
   position: absolute;
