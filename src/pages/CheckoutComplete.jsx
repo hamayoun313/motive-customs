@@ -10,35 +10,6 @@ const FULFILMENT = {
   install: 'In-house install — we will confirm a time',
 }
 
-function normalizeOrder(raw) {
-  if (!raw) return null
-  if (raw.contact) return raw
-  return {
-    id: raw.id,
-    contact: raw.contact || {
-      name: raw.contact?.name,
-      email: raw.contact?.email,
-      phone: raw.contact?.phone,
-    },
-    vehicle: raw.vehicle,
-    fulfilment: raw.fulfilment,
-    notes: raw.notes,
-    currency: raw.currency,
-    total: Number(raw.total),
-    items: (raw.items || []).map((item) => ({
-      id: item.id,
-      name: item.name,
-      image: item.image,
-      quantity: item.quantity,
-      unitPrice: Number(item.unitPrice),
-    })),
-    payment: {
-      provider: 'stripe',
-      status: raw.status === 'paid' ? 'paid' : raw.status,
-    },
-  }
-}
-
 export default function CheckoutComplete() {
   const [params] = useSearchParams()
   const [order, setOrder] = useState(() => readCheckoutOrder())
@@ -86,10 +57,10 @@ export default function CheckoutComplete() {
             }
           }
         } catch {
-          if (!cancelled) setOrder(normalizeOrder(local))
+          if (!cancelled) setOrder(local)
         }
       } else if (!cancelled) {
-        setOrder(normalizeOrder(local))
+        setOrder(local)
       }
       if (!cancelled) setLoading(false)
     }
@@ -99,29 +70,26 @@ export default function CheckoutComplete() {
 
   if (loading) {
     return (
-      <div className="checkout-page">
-        <section className="checkout-main">
-          <div className="page-wrap">
-            <div className="checkout-empty">
-              <p>Confirming your payment…</p>
-            </div>
+      <div className="checkout-page checkout-page--premium">
+        <div className="checkout-frame">
+          <div className="checkout-empty checkout-empty--center">
+            <span className="checkout-spinner" aria-hidden="true" />
+            <p>Confirming your payment…</p>
           </div>
-        </section>
+        </div>
       </div>
     )
   }
 
   if (!order) {
     return (
-      <div className="checkout-page">
-        <section className="checkout-main">
-          <div className="page-wrap">
-            <div className="checkout-empty">
-              <p>There is no order waiting on this device.</p>
-              <Link to="/shop" className="mc-btn mc-btn-primary">Back to the shop</Link>
-            </div>
+      <div className="checkout-page checkout-page--premium">
+        <div className="checkout-frame">
+          <div className="checkout-empty checkout-empty--center">
+            <p>There is no order waiting on this device.</p>
+            <Link to="/shop" className="checkout-pay-btn checkout-pay-btn--inline">Back to the shop</Link>
           </div>
-        </section>
+        </div>
       </div>
     )
   }
@@ -130,9 +98,9 @@ export default function CheckoutComplete() {
   const processing = order.payment?.status === 'processing'
 
   return (
-    <div className="checkout-page">
-      <section className="checkout-intro">
-        <div className="page-wrap">
+    <div className="checkout-page checkout-page--premium">
+      <div className="checkout-frame checkout-frame--receipt">
+        <header className="checkout-intro">
           <p className="checkout-intro__eyebrow">Order {order.id}</p>
           <h1 className="checkout-intro__title">
             {paid ? 'Payment received.' : processing ? 'Payment processing.' : 'Checkout saved.'}
@@ -144,58 +112,56 @@ export default function CheckoutComplete() {
                 ? `${order.contact.name}, Stripe is still confirming this payment.`
                 : `${order.contact.name}, your parts are held in this checkout. Payment has not been taken.`}
           </p>
-        </div>
-      </section>
+        </header>
 
-      <section className="checkout-main">
-        <div className="page-wrap checkout-receipt-wrap">
-          <article className="checkout-receipt">
-            <div className="checkout-receipt__status">
-              {paid ? 'Paid' : processing ? 'Processing' : 'Awaiting Stripe'}
+        <article className="checkout-receipt">
+          <div className={`checkout-receipt__status${paid ? ' is-paid' : ''}${processing ? ' is-processing' : ''}`}>
+            {paid ? 'Paid' : processing ? 'Processing' : 'Awaiting payment'}
+          </div>
+          <dl className="checkout-receipt__meta">
+            <div>
+              <dt>Email</dt>
+              <dd>{order.contact.email}</dd>
             </div>
-            <dl className="checkout-receipt__meta">
+            {order.contact.phone && (
               <div>
-                <dt>Email</dt>
-                <dd>{order.contact.email}</dd>
+                <dt>Phone</dt>
+                <dd>{order.contact.phone}</dd>
               </div>
-              {order.contact.phone && (
-                <div>
-                  <dt>Phone</dt>
-                  <dd>{order.contact.phone}</dd>
-                </div>
-              )}
-              {order.vehicle && (
-                <div>
-                  <dt>Vehicle</dt>
-                  <dd>{order.vehicle}</dd>
-                </div>
-              )}
+            )}
+            {order.vehicle && (
               <div>
-                <dt>Collection</dt>
-                <dd>{FULFILMENT[order.fulfilment] || FULFILMENT.pickup}</dd>
+                <dt>Vehicle</dt>
+                <dd>{order.vehicle}</dd>
               </div>
-            </dl>
-            <ul className="checkout-summary__items">
-              {order.items.map((item) => (
-                <li key={item.id}>
+            )}
+            <div>
+              <dt>Collection</dt>
+              <dd>{FULFILMENT[order.fulfilment] || FULFILMENT.pickup}</dd>
+            </div>
+          </dl>
+          <ul className="checkout-summary__items">
+            {order.items.map((item) => (
+              <li key={item.id}>
+                <div className="checkout-summary__thumb">
                   <img src={imageUrl(item.image)} alt="" />
-                  <div>
-                    <strong>{item.name}</strong>
-                    <span>Qty {item.quantity}</span>
-                  </div>
-                  <em>{formatMoney(item.unitPrice * item.quantity, order.currency)}</em>
-                </li>
-              ))}
-            </ul>
-            <p className="checkout-receipt__total">
-              <span>Total</span>
-              <strong>{formatMoney(order.total, order.currency)}</strong>
-            </p>
-            {order.notes && <p className="checkout-receipt__notes">{order.notes}</p>}
-            <Link to="/shop" className="mc-btn mc-btn-primary">Back to the shop</Link>
-          </article>
-        </div>
-      </section>
+                </div>
+                <div className="checkout-summary__copy">
+                  <strong>{item.name}</strong>
+                  <span>Qty {item.quantity}</span>
+                </div>
+                <em>{formatMoney(item.unitPrice * item.quantity, order.currency)}</em>
+              </li>
+            ))}
+          </ul>
+          <p className="checkout-receipt__total">
+            <span>Total</span>
+            <strong>{formatMoney(order.total, order.currency)}</strong>
+          </p>
+          {order.notes && <p className="checkout-receipt__notes">{order.notes}</p>}
+          <Link to="/shop" className="checkout-pay-btn">Back to the shop</Link>
+        </article>
+      </div>
     </div>
   )
 }

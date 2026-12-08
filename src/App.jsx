@@ -9,6 +9,7 @@ import AdminProductEdit from './admin/pages/ProductEdit'
 import AdminProducts from './admin/pages/Products'
 import AdminSettings from './admin/pages/Settings'
 import { CartProvider } from './cart/CartContext'
+import CheckoutLayout from './components/CheckoutLayout'
 import Layout from './components/Layout'
 import { ContentProvider } from './content/ContentContext'
 import About from './pages/About'
@@ -67,14 +68,17 @@ export default function App() {
             {/* Legacy aliases — /manage/* → /admin/* */}
             <Route path="/manage/*" element={<LegacyManageRedirect />} />
 
+            <Route element={<CheckoutLayout />}>
+              <Route path="checkout" element={<Checkout />} />
+              <Route path="checkout/complete" element={<CheckoutComplete />} />
+            </Route>
+
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="services" element={<Services />} />
               <Route path="shop" element={<Shop />} />
               <Route path="shop/:slug" element={<ProductDetail />} />
               <Route path="cart" element={<Cart />} />
-              <Route path="checkout" element={<Checkout />} />
-              <Route path="checkout/complete" element={<CheckoutComplete />} />
               <Route path="customise" element={<Customise />} />
               <Route path="about" element={<About />} />
               <Route path="contact" element={<Contact />} />

@@ -1,12 +1,19 @@
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
 import { loadStripe } from '@stripe/stripe-js'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { createCheckout, formatMoney, imageUrl } from '../api'
+import { createCheckout, fetchOrder, formatMoney, imageUrl } from '../api'
 import { useCart } from '../cart/CartContext'
+import { stripeAppearance } from '../checkout/stripeAppearance'
+import { useTheme } from '../theme/ThemeProvider'
 
 const ORDER_KEY = 'mc_checkout_order'
 const STRIPE_PK = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || ''
+
+const FULFILMENT_LABEL = {
+  pickup: 'Workshop pickup',
+  install: 'In-house install',
+}
 
 export function readCheckoutOrder() {
   try {
@@ -21,7 +28,93 @@ function writeCheckoutOrder(order) {
   sessionStorage.setItem(ORDER_KEY, JSON.stringify(order))
 }
 
-function PaymentForm({ orderDraft, onPaid }) {
+function formatPayLabel(amount, currency) {
+  const n = Number(amount)
+  if (!Number.isFinite(n)) return 'Pay securely'
+  const value = n.toLocaleString('en-AU', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+  return `Pay securely · $${value} ${currency || 'AUD'}`
+}
+
+function OrderSummary({
+  items,
+  total,
+  currency,
+  fulfilment,
+  mobileOpen,
+  onToggleMobile,
+  paySlot,
+}) {
+  return (
+    <aside className={`checkout-summary${mobileOpen ? ' is-open' : ''}`}>
+      <button
+        type="button"
+        className="checkout-summary__toggle"
+        onClick={onToggleMobile}
+        aria-expanded={mobileOpen}
+      >
+        <span>Order summary</span>
+        <strong>{formatMoney(total, currency)}</strong>
+      </button>
+
+      <div className="checkout-summary__body">
+        <div className="checkout-summary__head">
+          <h2>Your order</h2>
+          <Link to="/cart" className="checkout-summary__edit">Edit bag</Link>
+        </div>
+
+        <ul className="checkout-summary__items">
+          {items.map((item) => (
+            <li key={item.id}>
+              <div className="checkout-summary__thumb">
+                <img src={imageUrl(item.image)} alt="" />
+              </div>
+              <div className="checkout-summary__copy">
+                <strong>{item.name}</strong>
+                <span>Qty {item.quantity}</span>
+              </div>
+              <em>{formatMoney(item.unitPrice * item.quantity, item.currency || currency)}</em>
+            </li>
+          ))}
+        </ul>
+
+        <dl className="checkout-summary__totals">
+          <div>
+            <dt>Subtotal</dt>
+            <dd>{formatMoney(total, currency)}</dd>
+          </div>
+          <div>
+            <dt>Collection</dt>
+            <dd>{FULFILMENT_LABEL[fulfilment] || 'Workshop pickup'}</dd>
+          </div>
+          <div className="is-total">
+            <dt>Total</dt>
+            <dd>{formatMoney(total, currency)}</dd>
+          </div>
+        </dl>
+
+        {paySlot}
+
+        <p className="checkout-summary__trust">
+          Secure payments powered by Stripe. Amounts are calculated by Motive Customs.
+        </p>
+      </div>
+    </aside>
+  )
+}
+
+function StripeAppearanceSync({ theme }) {
+  const elements = useElements()
+  useEffect(() => {
+    if (!elements) return
+    elements.update({ appearance: stripeAppearance(theme) })
+  }, [theme, elements])
+  return null
+}
+
+function PaymentForm({ orderDraft, onPaid, theme }) {
   const stripe = useStripe()
   const elements = useElements()
   const [busy, setBusy] = useState(false)
@@ -29,7 +122,7 @@ function PaymentForm({ orderDraft, onPaid }) {
 
   async function onPay(event) {
     event.preventDefault()
-    if (!stripe || !elements) return
+    if (!stripe || !elements || busy) return
     setBusy(true)
     setError('')
     try {
@@ -47,7 +140,7 @@ function PaymentForm({ orderDraft, onPaid }) {
       }
       const status = result.paymentIntent?.status
       if (status === 'succeeded' || status === 'processing') {
-        onPaid(status)
+        await onPaid(status)
         return
       }
       setError(`Payment status: ${status || 'unknown'}`)
@@ -59,28 +152,49 @@ function PaymentForm({ orderDraft, onPaid }) {
   }
 
   return (
-    <form className="checkout-pay" onSubmit={onPay}>
-      <fieldset className="checkout-block pay-panel">
-        <legend>Payment</legend>
-        <span className="pay-panel__badge">Secured by Stripe</span>
-        <div className="pay-frame pay-frame--live">
+    <form className="checkout-pay" onSubmit={onPay} id="checkout-pay-form">
+      <StripeAppearanceSync theme={theme} />
+      <section className="checkout-panel">
+        <div className="checkout-panel__head">
+          <h2>Payment</h2>
+          <span className="checkout-secure-pill">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V8a4 4 0 018 0v3" />
+            </svg>
+            Encrypted
+          </span>
+        </div>
+        <div className="checkout-pay-frame">
           <PaymentElement
             options={{
-              layout: 'tabs',
+              layout: {
+                type: 'tabs',
+                defaultCollapsed: false,
+              },
             }}
           />
         </div>
-        <p className="pay-panel__note">
-          Card details stay with Stripe. Amount is calculated by Motive Customs.
+        <p className="checkout-panel__note">
+          Card details stay with Stripe and are never stored on this site.
         </p>
-      </fieldset>
-      {error && <p className="quote-error">{error}</p>}
+      </section>
+
+      {error && <p className="checkout-error" role="alert">{error}</p>}
+
       <button
         type="submit"
         disabled={!stripe || busy}
-        className="mc-btn mc-btn-primary checkout-submit"
+        className="checkout-pay-btn"
       >
-        {busy ? 'Processing…' : `Pay ${formatMoney(orderDraft.total, orderDraft.currency)}`}
+        {busy ? (
+          <span className="checkout-pay-btn__loading">
+            <span className="checkout-spinner" aria-hidden="true" />
+            Processing…
+          </span>
+        ) : (
+          formatPayLabel(orderDraft.total, orderDraft.currency)
+        )}
       </button>
     </form>
   )
@@ -88,17 +202,21 @@ function PaymentForm({ orderDraft, onPaid }) {
 
 export default function Checkout() {
   const { items, total, currency, clear } = useCart()
+  const { theme } = useTheme()
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [clientSecret, setClientSecret] = useState('')
   const [orderDraft, setOrderDraft] = useState(null)
+  const [summaryOpen, setSummaryOpen] = useState(false)
   const paid = useRef(false)
 
   const stripePromise = useMemo(
     () => (STRIPE_PK ? loadStripe(STRIPE_PK) : null),
     [],
   )
+
+  const appearance = useMemo(() => stripeAppearance(theme), [theme])
 
   if (!items.length && !orderDraft && !paid.current) {
     return <Navigate to="/cart" replace />
@@ -178,14 +296,13 @@ export default function Checkout() {
         /* receipt page will refresh status */
       }
     }
-    const next = {
+    writeCheckoutOrder({
       ...draft,
       payment: {
         provider: 'stripe',
         status: paymentStatus,
       },
-    }
-    writeCheckoutOrder(next)
+    })
     clear()
     navigate('/checkout/complete')
   }
@@ -193,152 +310,146 @@ export default function Checkout() {
   const summaryItems = orderDraft?.items || items
   const summaryTotal = orderDraft?.total ?? total
   const summaryCurrency = orderDraft?.currency || currency
+  const fulfilment = orderDraft?.fulfilment || 'pickup'
 
   return (
-    <div className="checkout-page">
-      <section className="checkout-main">
-        <div className="page-wrap">
-          <div className="checkout-layout">
-            <div className="checkout-form">
-              <header className="checkout-intro">
-                <p className="checkout-intro__eyebrow">Checkout</p>
-                <h1 className="checkout-intro__title">
-                  {clientSecret ? 'Secure payment with Stripe.' : 'Who is this order for?'}
-                </h1>
-                <p className="checkout-intro__lead">
-                  {clientSecret
-                    ? 'Card details stay with Stripe and are never stored on this site.'
-                    : 'Tell us who the order is for. Card details stay with Stripe and are never stored on this site.'}
-                </p>
-              </header>
+    <div className="checkout-page checkout-page--premium">
+      <div className="checkout-frame">
+        <div className="checkout-layout">
+          <div className="checkout-form">
+            <header className="checkout-intro">
+              <p className="checkout-intro__eyebrow">Checkout</p>
+              <h1 className="checkout-intro__title">Checkout.</h1>
+              <p className="checkout-intro__lead">
+                The final step towards your next upgrade.
+              </p>
+            </header>
 
-              {!clientSecret ? (
-                <form onSubmit={onSubmitDetails}>
-                  <fieldset className="checkout-block">
-                    <legend>Contact</legend>
-                    <label className="lux-form-field">
-                      <span>Name *</span>
-                      <input name="name" required autoComplete="name" className="lux-form-input" />
-                    </label>
-                    <div className="checkout-form__row">
-                      <label className="lux-form-field">
-                        <span>Email *</span>
-                        <input name="email" type="email" required autoComplete="email" className="lux-form-input" />
-                      </label>
-                      <label className="lux-form-field">
-                        <span>Phone</span>
-                        <input name="phone" type="tel" autoComplete="tel" className="lux-form-input" />
-                      </label>
-                    </div>
-                  </fieldset>
-
-                  <fieldset className="checkout-block">
-                    <legend>Vehicle & collection</legend>
-                    <label className="lux-form-field">
-                      <span>Vehicle</span>
-                      <input
-                        name="vehicle"
-                        placeholder="e.g. 2021 Ford Ranger Raptor"
-                        className="lux-form-input"
-                      />
-                    </label>
-                    <div className="checkout-choice">
-                      <label>
-                        <input type="radio" name="fulfilment" value="pickup" defaultChecked />
-                        <span>
-                          <strong>Workshop pickup</strong>
-                          <em>Collect from 21 Ingrid Street, Dandenong.</em>
-                        </span>
-                      </label>
-                      <label>
-                        <input type="radio" name="fulfilment" value="install" />
-                        <span>
-                          <strong>Book install</strong>
-                          <em>We fit the parts in-house and confirm a time.</em>
-                        </span>
-                      </label>
-                    </div>
-                    <label className="lux-form-field">
-                      <span>Notes</span>
-                      <textarea name="notes" rows={2} className="lux-form-input lux-form-input--area" />
-                    </label>
-                  </fieldset>
-
-                  {error && <p className="quote-error">{error}</p>}
-
-                  <button type="submit" disabled={busy} className="mc-btn mc-btn-primary checkout-submit">
-                    {busy ? 'Preparing payment…' : 'Continue to payment'}
-                  </button>
-                </form>
-              ) : (
-                <>
-                  <div className="checkout-order-chip">
-                    <strong>Order {orderDraft?.id}</strong>
-                    <span>
-                      Paying as {orderDraft?.contact?.name} · {orderDraft?.contact?.email}
-                    </span>
+            {!clientSecret ? (
+              <form className="checkout-details" onSubmit={onSubmitDetails}>
+                <section className="checkout-panel">
+                  <div className="checkout-panel__head">
+                    <h2>Contact</h2>
                   </div>
-                  {stripePromise && clientSecret ? (
-                    <Elements
-                      stripe={stripePromise}
-                      options={{
-                        clientSecret,
-                        appearance: {
-                          theme: 'night',
-                          variables: {
-                            colorPrimary: '#f5f5f5',
-                            colorBackground: '#141414',
-                            colorText: '#f5f5f5',
-                            borderRadius: '10px',
-                            spacingUnit: '3px',
-                            fontSizeBase: '14px',
-                          },
-                          rules: {
-                            '.Tab': {
-                              padding: '8px 10px',
-                            },
-                            '.Input': {
-                              padding: '10px 12px',
-                            },
-                          },
-                        },
-                      }}
-                    >
-                      <PaymentForm orderDraft={orderDraft} onPaid={onPaid} />
-                    </Elements>
-                  ) : (
-                    <p className="quote-error">Stripe could not load. Check the publishable key.</p>
-                  )}
-                  {error && <p className="quote-error">{error}</p>}
-                </>
-              )}
-            </div>
+                  <label className="lux-form-field">
+                    <span>Full name *</span>
+                    <input name="name" required autoComplete="name" className="lux-form-input" />
+                  </label>
+                  <div className="checkout-form__row">
+                    <label className="lux-form-field">
+                      <span>Email *</span>
+                      <input name="email" type="email" required autoComplete="email" className="lux-form-input" />
+                    </label>
+                    <label className="lux-form-field">
+                      <span>Phone</span>
+                      <input name="phone" type="tel" autoComplete="tel" className="lux-form-input" />
+                    </label>
+                  </div>
+                </section>
 
-            <aside className="checkout-summary">
-              <h2>Order</h2>
-              <ul className="checkout-summary__items">
-                {summaryItems.map((item) => (
-                  <li key={item.id}>
-                    <img src={imageUrl(item.image)} alt="" />
-                    <div>
-                      <strong>{item.name}</strong>
-                      <span>Qty {item.quantity}</span>
-                    </div>
-                    <em>{formatMoney(item.unitPrice * item.quantity, item.currency || summaryCurrency)}</em>
-                  </li>
-                ))}
-              </ul>
-              <dl>
-                <div className="is-total">
-                  <dt>Total</dt>
-                  <dd>{formatMoney(summaryTotal, summaryCurrency)}</dd>
+                <section className="checkout-panel">
+                  <div className="checkout-panel__head">
+                    <h2>Vehicle & collection</h2>
+                  </div>
+                  <label className="lux-form-field">
+                    <span>Vehicle</span>
+                    <input
+                      name="vehicle"
+                      placeholder="e.g. Ford Ranger Raptor"
+                      className="lux-form-input"
+                    />
+                  </label>
+                  <div className="checkout-choice">
+                    <label>
+                      <input type="radio" name="fulfilment" value="pickup" defaultChecked />
+                      <span>
+                        <strong>Workshop pickup</strong>
+                        <em>Collect from 21 Ingrid Street, Dandenong.</em>
+                      </span>
+                    </label>
+                    <label>
+                      <input type="radio" name="fulfilment" value="install" />
+                      <span>
+                        <strong>Book install</strong>
+                        <em>We fit the parts in-house and confirm a time.</em>
+                      </span>
+                    </label>
+                  </div>
+                  <label className="lux-form-field">
+                    <span>Notes</span>
+                    <textarea name="notes" rows={2} className="lux-form-input lux-form-input--area" />
+                  </label>
+                </section>
+
+                {error && <p className="checkout-error" role="alert">{error}</p>}
+
+                <button type="submit" disabled={busy} className="checkout-pay-btn">
+                  {busy ? (
+                    <span className="checkout-pay-btn__loading">
+                      <span className="checkout-spinner" aria-hidden="true" />
+                      Preparing payment…
+                    </span>
+                  ) : (
+                    'Continue to payment'
+                  )}
+                </button>
+              </form>
+            ) : (
+              <>
+                <div className="checkout-order-meta">
+                  <div>
+                    <span>Order</span>
+                    <strong>{orderDraft?.id}</strong>
+                  </div>
+                  <div>
+                    <span>Customer</span>
+                    <strong>{orderDraft?.contact?.name}</strong>
+                    <em>{orderDraft?.contact?.email}</em>
+                  </div>
                 </div>
-              </dl>
-              <Link to="/cart" className="checkout-summary__back">Edit bag</Link>
-            </aside>
+
+                {stripePromise && clientSecret ? (
+                  <Elements
+                    stripe={stripePromise}
+                    options={{
+                      clientSecret,
+                      appearance,
+                      fonts: [
+                        {
+                          cssSrc: 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap',
+                        },
+                      ],
+                    }}
+                  >
+                    <PaymentForm orderDraft={orderDraft} onPaid={onPaid} theme={theme} />
+                  </Elements>
+                ) : (
+                  <p className="checkout-error">Stripe could not load. Check the publishable key.</p>
+                )}
+                {error && <p className="checkout-error" role="alert">{error}</p>}
+              </>
+            )}
           </div>
+
+          <OrderSummary
+            items={summaryItems}
+            total={summaryTotal}
+            currency={summaryCurrency}
+            fulfilment={fulfilment}
+            mobileOpen={summaryOpen}
+            onToggleMobile={() => setSummaryOpen((v) => !v)}
+            paySlot={clientSecret ? (
+              <button
+                type="submit"
+                form="checkout-pay-form"
+                className="checkout-pay-btn checkout-pay-btn--summary"
+              >
+                {formatPayLabel(summaryTotal, summaryCurrency)}
+              </button>
+            ) : null}
+          />
         </div>
-      </section>
+      </div>
     </div>
   )
 }
