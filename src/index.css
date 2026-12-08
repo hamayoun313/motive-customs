@@ -10276,3 +10276,146 @@ html[data-theme="dark"] .checkout-receipt__meta dd {
     font-size: clamp(1.75rem, 8vw, 2.1rem);
   }
 }
+
+/* —— Admin orders —— */
+.admin-status.is-muted {
+  background: color-mix(in srgb, var(--mc-faint) 16%, transparent);
+  color: var(--mc-muted);
+}
+.admin-status.is-danger {
+  background: var(--mc-danger-soft);
+  color: var(--mc-danger);
+}
+.admin-order-grid {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 980px) {
+  .admin-order-grid {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+}
+.admin-order-panel {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.admin-order-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-order-panel__head h2 {
+  margin: 0;
+  font-family: "Cormorant Garamond", "Times New Roman", serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+.admin-order-meta {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .admin-order-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.admin-order-meta dt {
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mc-faint);
+}
+.admin-order-meta dd {
+  margin: 4px 0 0;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--mc-ink);
+  word-break: break-word;
+}
+.admin-order-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+.admin-order-notes,
+.admin-order-empty {
+  margin: 0;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--mc-muted);
+}
+.admin-order-items,
+.admin-order-refunds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.admin-order-items li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.admin-order-items img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--mc-panel);
+}
+.admin-order-items strong,
+.admin-order-items span,
+.admin-order-items em {
+  display: block;
+  font-style: normal;
+  font-family: "Manrope", system-ui, sans-serif;
+}
+.admin-order-items strong {
+  font-size: 14px;
+  color: var(--mc-ink);
+}
+.admin-order-items span {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--mc-muted);
+}
+.admin-order-items em {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mc-ink);
+}
+.admin-order-refund {
+  display: grid;
+  gap: 12px;
+}
+.admin-order-refunds li {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--mc-line);
+}
+.admin-order-refunds li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.admin-order-refunds strong,
+.admin-order-refunds span,
+.admin-order-refunds em {
+  display: block;
+  font-style: normal;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 13px;
+}
+.admin-order-refunds strong {
+  color: var(--mc-ink);
+}
+.admin-order-refunds span,
+.admin-order-refunds em {
+  color: var(--mc-muted);
+}

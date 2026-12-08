@@ -63,8 +63,8 @@ export default function AdminDashboard() {
   const cards = [
     { label: 'Products', value: stats.products, to: '/admin/products', note: 'In catalogue', icon: icons.products },
     { label: 'Visible in shop', value: stats.visible_products, to: '/admin/products', note: 'Live on site', icon: icons.eye },
+    { label: 'Paid orders', value: stats.orders_paid ?? 0, to: '/admin/orders', note: 'Ready for fulfilment', icon: icons.tag },
     { label: 'Open leads', value: stats.leads_open, to: '/admin/leads', note: 'Awaiting reply', icon: icons.mail },
-    { label: 'Sale bar', value: stats.sale_enabled ? 'ON' : 'OFF', to: '/admin/settings', note: 'Site-wide banner', icon: icons.tag },
   ]
 
   return (
@@ -74,7 +74,7 @@ export default function AdminDashboard() {
       lead="Overview of the Motive Customs catalogue and enquiries."
       actions={(
         <>
-          <Link to="/admin/products/new" className="mc-btn mc-btn-primary">+ Add product</Link>
+          <Link to="/admin/orders" className="mc-btn mc-btn-primary">View orders</Link>
           <Link to="/admin/leads" className="mc-btn mc-btn-ghost">Review leads</Link>
         </>
       )}

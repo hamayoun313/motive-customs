@@ -27,6 +27,17 @@ const links = [
     ),
   },
   {
+    to: '/admin/orders',
+    label: 'Orders',
+    hint: 'Payments',
+    icon: (
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+        <rect x="3.5" y="5" width="13" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M3.5 8.5h13M7 12h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
     to: '/admin/leads',
     label: 'Leads',
     hint: 'Enquiries',
@@ -64,6 +75,7 @@ const links = [
 const titles = {
   '/admin': 'Dashboard',
   '/admin/products': 'Products',
+  '/admin/orders': 'Orders',
   '/admin/leads': 'Leads',
   '/admin/content': 'Site Content',
   '/admin/settings': 'Sale & Settings',
@@ -87,7 +99,9 @@ export default function AdminLayout() {
 
   const pageTitle = location.pathname.startsWith('/admin/products/')
     ? (location.pathname.endsWith('/new') ? 'Add product' : 'Edit product')
-    : (titles[location.pathname] || 'Admin')
+    : location.pathname.match(/^\/admin\/orders\/[^/]+$/)
+      ? 'Order detail'
+      : (titles[location.pathname] || 'Admin')
 
   return (
     <div className="admin-app">

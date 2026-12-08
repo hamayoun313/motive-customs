@@ -5,6 +5,8 @@ import AdminContent from './admin/pages/Content'
 import AdminDashboard from './admin/pages/Dashboard'
 import AdminLeads from './admin/pages/Leads'
 import AdminLogin from './admin/pages/Login'
+import AdminOrderDetail from './admin/pages/OrderDetail'
+import AdminOrders from './admin/pages/Orders'
 import AdminProductEdit from './admin/pages/ProductEdit'
 import AdminProducts from './admin/pages/Products'
 import AdminSettings from './admin/pages/Settings'
@@ -59,6 +61,8 @@ export default function App() {
               <Route index element={<AdminDashboard />} />
               <Route path="products" element={<AdminProducts />} />
               <Route path="products/:slug" element={<AdminProductEdit />} />
+              <Route path="orders" element={<AdminOrders />} />
+              <Route path="orders/:id" element={<AdminOrderDetail />} />
               <Route path="leads" element={<AdminLeads />} />
               <Route path="content" element={<AdminContent />} />
               <Route path="settings" element={<AdminSettings />} />

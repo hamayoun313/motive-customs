@@ -81,4 +81,14 @@ export const adminApi = {
     }),
   deleteLead: (id) =>
     adminRequest(`/manage/leads/${id}/`, { method: 'DELETE' }),
+  orders: (params = {}) => {
+    const q = new URLSearchParams(params).toString()
+    return adminRequest(`/manage/orders/${q ? `?${q}` : ''}`)
+  },
+  order: (id) => adminRequest(`/manage/orders/${id}/`),
+  refundOrder: (id, payload) =>
+    adminRequest(`/manage/orders/${id}/refund/`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 }
