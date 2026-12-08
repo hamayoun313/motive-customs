@@ -9523,6 +9523,10 @@ body {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--mc-panel) 80%, white), var(--mc-panel));
 }
+.pay-frame--live {
+  border-style: solid;
+  min-height: 120px;
+}
 html[data-theme="dark"] .pay-frame {
   background: var(--mc-panel);
 }

@@ -41,6 +41,17 @@ export function createLead(payload) {
   })
 }
 
+export function createCheckout(payload) {
+  return request('/checkout/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function fetchOrder(orderId) {
+  return request(`/orders/${orderId}/`)
+}
+
 export function imageUrl(path) {
   if (!path) return '/logo.jpg'
   if (path.startsWith('http') || path.startsWith('/')) return path
