@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { fetchCatalogue } from '../api'
 import { useSiteContent } from '../content/ContentContext'
 import CartLink from './CartLink'
@@ -31,6 +31,8 @@ function BrandMark({ className = '' }) {
 
 export default function Layout() {
   const { site } = useSiteContent()
+  const { pathname } = useLocation()
+  const hideFooter = pathname.startsWith('/checkout')
   const [menuOpen, setMenuOpen] = useState(false)
   const [menuMounted, setMenuMounted] = useState(false)
   const [menuShown, setMenuShown] = useState(false)
@@ -177,46 +179,48 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="site-footer">
-        <div className="page-wrap">
-          <div className="site-footer__panel">
-            <div className="site-footer__grid">
-              <div className="site-footer__brand">
-                <BrandMark className="mb-5" />
-                <p>{site.footerBlurb}</p>
+      {!hideFooter && (
+        <footer className="site-footer">
+          <div className="page-wrap">
+            <div className="site-footer__panel">
+              <div className="site-footer__grid">
+                <div className="site-footer__brand">
+                  <BrandMark className="mb-5" />
+                  <p>{site.footerBlurb}</p>
+                </div>
+                <div>
+                  <h5 className="site-footer__heading">Company</h5>
+                  <ul className="site-footer__list">
+                    <li><Link to="/about">About Us</Link></li>
+                    <li><Link to="/services">Services</Link></li>
+                    <li><Link to="/shop">Shop</Link></li>
+                    <li><Link to="/contact">Contact</Link></li>
+                  </ul>
+                </div>
+                <div>
+                  <h5 className="site-footer__heading">Services</h5>
+                  <ul className="site-footer__list">
+                    {(site.serviceLabels || []).map((label) => (
+                      <li key={label}><Link to="/services">{label}</Link></li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h5 className="site-footer__heading">Contact</h5>
+                  <ul className="site-footer__list">
+                    <li>{site.address}</li>
+                    <li><a href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a></li>
+                    <li className="break-all"><a href={`mailto:${site.email}`}>{site.email}</a></li>
+                  </ul>
+                </div>
               </div>
-              <div>
-                <h5 className="site-footer__heading">Company</h5>
-                <ul className="site-footer__list">
-                  <li><Link to="/about">About Us</Link></li>
-                  <li><Link to="/services">Services</Link></li>
-                  <li><Link to="/shop">Shop</Link></li>
-                  <li><Link to="/contact">Contact</Link></li>
-                </ul>
+              <div className="site-footer__bottom">
+                © {new Date().getFullYear()} {site.businessName || 'Motive Customs'}. All rights reserved.
               </div>
-              <div>
-                <h5 className="site-footer__heading">Services</h5>
-                <ul className="site-footer__list">
-                  {(site.serviceLabels || []).map((label) => (
-                    <li key={label}><Link to="/services">{label}</Link></li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h5 className="site-footer__heading">Contact</h5>
-                <ul className="site-footer__list">
-                  <li>{site.address}</li>
-                  <li><a href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a></li>
-                  <li className="break-all"><a href={`mailto:${site.email}`}>{site.email}</a></li>
-                </ul>
-              </div>
-            </div>
-            <div className="site-footer__bottom">
-              © {new Date().getFullYear()} {site.businessName || 'Motive Customs'}. All rights reserved.
             </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   )
 }

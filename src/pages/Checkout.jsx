@@ -62,10 +62,7 @@ function PaymentForm({ orderDraft, onPaid }) {
     <form className="checkout-pay" onSubmit={onPay}>
       <fieldset className="checkout-block pay-panel">
         <legend>Payment</legend>
-        <div className="pay-panel__head">
-          <p>Card, wallet, or bank methods appear here through Stripe.</p>
-          <span>Secured by Stripe</span>
-        </div>
+        <span className="pay-panel__badge">Secured by Stripe</span>
         <div className="pay-frame pay-frame--live">
           <PaymentElement
             options={{
@@ -74,7 +71,7 @@ function PaymentForm({ orderDraft, onPaid }) {
           />
         </div>
         <p className="pay-panel__note">
-          Card details stay with Stripe. This charge uses the amount calculated by the Motive Customs server.
+          Card details stay with Stripe. Amount is calculated by Motive Customs.
         </p>
       </fieldset>
       {error && <p className="quote-error">{error}</p>}
@@ -199,20 +196,22 @@ export default function Checkout() {
 
   return (
     <div className="checkout-page">
-      <section className="checkout-intro">
-        <div className="page-wrap">
-          <p className="checkout-intro__eyebrow">Checkout</p>
-          <h1 className="checkout-intro__title">Secure payment with Stripe.</h1>
-          <p className="checkout-intro__lead">
-            Tell us who the order is for. Card details stay with Stripe and are never stored on this site.
-          </p>
-        </div>
-      </section>
-
       <section className="checkout-main">
         <div className="page-wrap">
           <div className="checkout-layout">
             <div className="checkout-form">
+              <header className="checkout-intro">
+                <p className="checkout-intro__eyebrow">Checkout</p>
+                <h1 className="checkout-intro__title">
+                  {clientSecret ? 'Secure payment with Stripe.' : 'Who is this order for?'}
+                </h1>
+                <p className="checkout-intro__lead">
+                  {clientSecret
+                    ? 'Card details stay with Stripe and are never stored on this site.'
+                    : 'Tell us who the order is for. Card details stay with Stripe and are never stored on this site.'}
+                </p>
+              </header>
+
               {!clientSecret ? (
                 <form onSubmit={onSubmitDetails}>
                   <fieldset className="checkout-block">
@@ -261,7 +260,7 @@ export default function Checkout() {
                     </div>
                     <label className="lux-form-field">
                       <span>Notes</span>
-                      <textarea name="notes" rows={3} className="lux-form-input lux-form-input--area" />
+                      <textarea name="notes" rows={2} className="lux-form-input lux-form-input--area" />
                     </label>
                   </fieldset>
 
@@ -273,12 +272,12 @@ export default function Checkout() {
                 </form>
               ) : (
                 <>
-                  <fieldset className="checkout-block">
-                    <legend>Order {orderDraft?.id}</legend>
-                    <p className="pay-panel__note">
+                  <div className="checkout-order-chip">
+                    <strong>Order {orderDraft?.id}</strong>
+                    <span>
                       Paying as {orderDraft?.contact?.name} · {orderDraft?.contact?.email}
-                    </p>
-                  </fieldset>
+                    </span>
+                  </div>
                   {stripePromise && clientSecret ? (
                     <Elements
                       stripe={stripePromise}
@@ -291,6 +290,16 @@ export default function Checkout() {
                             colorBackground: '#141414',
                             colorText: '#f5f5f5',
                             borderRadius: '10px',
+                            spacingUnit: '3px',
+                            fontSizeBase: '14px',
+                          },
+                          rules: {
+                            '.Tab': {
+                              padding: '8px 10px',
+                            },
+                            '.Input': {
+                              padding: '10px 12px',
+                            },
                           },
                         },
                       }}
