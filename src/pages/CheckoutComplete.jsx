@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { fetchOrder, formatMoney, imageUrl } from '../api'
+import MotiveActionButton, { MOTIVE_ACTION_STATES } from '../components/ui/MotiveActionButton'
+import PaymentSuccessMark from '../components/ui/PaymentSuccessMark'
 import { readCheckoutOrder } from './Checkout'
 
 const ORDER_KEY = 'mc_checkout_order'
@@ -11,6 +13,7 @@ const FULFILMENT = {
 }
 
 export default function CheckoutComplete() {
+  const navigate = useNavigate()
   const [params] = useSearchParams()
   const [order, setOrder] = useState(() => readCheckoutOrder())
   const [loading, setLoading] = useState(true)
@@ -87,7 +90,9 @@ export default function CheckoutComplete() {
         <div className="checkout-frame">
           <div className="checkout-empty checkout-empty--center">
             <p>There is no order waiting on this device.</p>
-            <Link to="/shop" className="checkout-pay-btn checkout-pay-btn--inline">Back to the shop</Link>
+            <Link to="/shop" className="mc-action-btn mc-action-btn--link">
+              Continue shopping
+            </Link>
           </div>
         </div>
       </div>
@@ -96,25 +101,46 @@ export default function CheckoutComplete() {
 
   const paid = order.payment?.status === 'paid'
   const processing = order.payment?.status === 'processing'
+  const customerName = order.contact?.name || 'there'
 
   return (
     <div className="checkout-page checkout-page--premium">
       <div className="checkout-frame checkout-frame--receipt">
-        <header className="checkout-intro">
-          <p className="checkout-intro__eyebrow">Order {order.id}</p>
-          <h1 className="checkout-intro__title">
-            {paid ? 'Payment received.' : processing ? 'Payment processing.' : 'Checkout saved.'}
-          </h1>
-          <p className="checkout-intro__lead">
+        <header className="checkout-confirm-hero">
+          {paid ? (
+            <PaymentSuccessMark label="Payment successful" />
+          ) : null}
+          <h1 className="checkout-confirm-hero__title">
             {paid
-              ? `${order.contact.name}, thank you. We will be in touch about collection.`
+              ? 'Payment successful'
               : processing
-                ? `${order.contact.name}, Stripe is still confirming this payment.`
-                : `${order.contact.name}, your parts are held in this checkout. Payment has not been taken.`}
+                ? 'Payment processing'
+                : 'Checkout saved'}
+          </h1>
+          <p className="checkout-confirm-hero__lead">
+            {paid
+              ? `Thank you for choosing Motive Customs, ${customerName}.`
+              : processing
+                ? `${customerName}, Stripe is still confirming this payment. Please keep this page for your records.`
+                : `${customerName}, your parts are held in this checkout. Payment has not been taken.`}
           </p>
+          <div className="checkout-confirm-hero__meta">
+            <span>
+              Order <strong>{order.id}</strong>
+            </span>
+            <span>
+              Total <strong>{formatMoney(order.total, order.currency)}</strong>
+            </span>
+          </div>
         </header>
 
-        <article className="checkout-receipt">
+        {processing ? (
+          <p className="checkout-pending-note" role="status">
+            This payment is still pending confirmation. You will receive an email once Stripe finalises the charge. Do not pay again unless we ask you to.
+          </p>
+        ) : null}
+
+        <article className="checkout-receipt is-confirm-enter">
           <div className={`checkout-receipt__status${paid ? ' is-paid' : ''}${processing ? ' is-processing' : ''}`}>
             {paid ? 'Paid' : processing ? 'Processing' : 'Awaiting payment'}
           </div>
@@ -159,7 +185,14 @@ export default function CheckoutComplete() {
             <strong>{formatMoney(order.total, order.currency)}</strong>
           </p>
           {order.notes && <p className="checkout-receipt__notes">{order.notes}</p>}
-          <Link to="/shop" className="checkout-pay-btn">Back to the shop</Link>
+          <MotiveActionButton
+            type="button"
+            state={MOTIVE_ACTION_STATES.IDLE}
+            idleLabel="Continue shopping"
+            showStatus={false}
+            showIcon={false}
+            onClick={() => navigate('/shop')}
+          />
         </article>
       </div>
     </div>

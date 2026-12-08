@@ -5,7 +5,18 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { createCheckout, fetchOrder, formatMoney, imageUrl } from '../api'
 import { useCart } from '../cart/CartContext'
 import { stripeAppearance } from '../checkout/stripeAppearance'
+import MotiveActionButton, { MOTIVE_ACTION_STATES } from '../components/ui/MotiveActionButton'
+import MotivePaymentButton, { friendlyPaymentError } from '../components/ui/MotivePaymentButton'
 import { useTheme } from '../theme/ThemeProvider'
+
+const SUCCESS_HOLD_MS = 640
+const PENDING_HOLD_MS = 520
+
+function wait(ms) {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms)
+  })
+}
 
 const ORDER_KEY = 'mc_checkout_order'
 const STRIPE_PK = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || ''
@@ -26,16 +37,6 @@ export function readCheckoutOrder() {
 
 function writeCheckoutOrder(order) {
   sessionStorage.setItem(ORDER_KEY, JSON.stringify(order))
-}
-
-function formatPayLabel(amount, currency) {
-  const n = Number(amount)
-  if (!Number.isFinite(n)) return 'Pay securely'
-  const value = n.toLocaleString('en-AU', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-  return `Pay securely · $${value} ${currency || 'AUD'}`
 }
 
 function OrderSummary({
@@ -114,17 +115,38 @@ function StripeAppearanceSync({ theme }) {
   return null
 }
 
-function PaymentForm({ orderDraft, onPaid, theme }) {
+function PaymentForm({ orderDraft, onPaid, theme, onPayStateChange }) {
   const stripe = useStripe()
   const elements = useElements()
-  const [busy, setBusy] = useState(false)
+  const [payState, setPayState] = useState(MOTIVE_ACTION_STATES.IDLE)
   const [error, setError] = useState('')
+  const lockRef = useRef(false)
+
+  useEffect(() => {
+    onPayStateChange?.(payState, error)
+  }, [payState, error, onPayStateChange])
+
+  function setLifecycle(next, nextError = '') {
+    setPayState(next)
+    setError(nextError)
+  }
 
   async function onPay(event) {
     event.preventDefault()
-    if (!stripe || !elements || busy) return
-    setBusy(true)
-    setError('')
+    if (!stripe || !elements) return
+    if (lockRef.current) return
+    if (
+      payState === MOTIVE_ACTION_STATES.SUCCESS
+      || payState === MOTIVE_ACTION_STATES.PENDING
+      || payState === MOTIVE_ACTION_STATES.PROCESSING
+      || payState === MOTIVE_ACTION_STATES.VALIDATING
+    ) {
+      return
+    }
+
+    lockRef.current = true
+    setLifecycle(MOTIVE_ACTION_STATES.PROCESSING)
+
     try {
       const result = await stripe.confirmPayment({
         elements,
@@ -134,20 +156,64 @@ function PaymentForm({ orderDraft, onPaid, theme }) {
           receipt_email: orderDraft.contact.email,
         },
       })
+
       if (result.error) {
-        setError(result.error.message || 'Payment failed.')
+        const code = result.error.code || ''
+        if (
+          code === 'payment_intent_authentication_failure'
+          || result.error.message?.toLowerCase().includes('authenticat')
+        ) {
+          setLifecycle(
+            MOTIVE_ACTION_STATES.FAILED,
+            friendlyPaymentError(result.error),
+          )
+          lockRef.current = false
+          return
+        }
+        setLifecycle(MOTIVE_ACTION_STATES.FAILED, friendlyPaymentError(result.error))
+        lockRef.current = false
         return
       }
+
       const status = result.paymentIntent?.status
-      if (status === 'succeeded' || status === 'processing') {
-        await onPaid(status)
+
+      if (status === 'requires_action' || status === 'requires_confirmation') {
+        setLifecycle(MOTIVE_ACTION_STATES.AUTHENTICATION_REQUIRED)
+        lockRef.current = false
         return
       }
-      setError(`Payment status: ${status || 'unknown'}`)
+
+      if (status === 'succeeded') {
+        setLifecycle(MOTIVE_ACTION_STATES.SUCCESS)
+        await wait(SUCCESS_HOLD_MS)
+        await onPaid('succeeded')
+        return
+      }
+
+      if (status === 'processing') {
+        setLifecycle(MOTIVE_ACTION_STATES.PENDING)
+        await wait(PENDING_HOLD_MS)
+        await onPaid('processing')
+        return
+      }
+
+      if (status === 'requires_payment_method') {
+        setLifecycle(
+          MOTIVE_ACTION_STATES.FAILED,
+          'Payment was not completed. Please check your details and try again.',
+        )
+        lockRef.current = false
+        return
+      }
+
+      setLifecycle(
+        MOTIVE_ACTION_STATES.FAILED,
+        'We could not confirm this payment yet. Please try again or contact us.',
+      )
+      lockRef.current = false
     } catch (err) {
-      setError(err.message || 'Payment failed.')
-    } finally {
-      setBusy(false)
+      setLifecycle(MOTIVE_ACTION_STATES.FAILED, friendlyPaymentError(err))
+      lockRef.current = false
     }
   }
 
@@ -180,22 +246,13 @@ function PaymentForm({ orderDraft, onPaid, theme }) {
         </p>
       </section>
 
-      {error && <p className="checkout-error" role="alert">{error}</p>}
-
-      <button
-        type="submit"
-        disabled={!stripe || busy}
-        className="checkout-pay-btn"
-      >
-        {busy ? (
-          <span className="checkout-pay-btn__loading">
-            <span className="checkout-spinner" aria-hidden="true" />
-            Processing…
-          </span>
-        ) : (
-          formatPayLabel(orderDraft.total, orderDraft.currency)
-        )}
-      </button>
+      <MotivePaymentButton
+        state={payState}
+        amount={orderDraft.total}
+        currency={orderDraft.currency}
+        errorMessage={error}
+        disabled={!stripe || !elements}
+      />
     </form>
   )
 }
@@ -209,7 +266,15 @@ export default function Checkout() {
   const [clientSecret, setClientSecret] = useState('')
   const [orderDraft, setOrderDraft] = useState(null)
   const [summaryOpen, setSummaryOpen] = useState(false)
+  const [payUi, setPayUi] = useState({
+    state: MOTIVE_ACTION_STATES.IDLE,
+    error: '',
+  })
   const paid = useRef(false)
+  const onPayStateChange = useMemo(
+    () => (state, error = '') => setPayUi({ state, error }),
+    [],
+  )
 
   const stripePromise = useMemo(
     () => (STRIPE_PK ? loadStripe(STRIPE_PK) : null),
@@ -383,16 +448,15 @@ export default function Checkout() {
 
                 {error && <p className="checkout-error" role="alert">{error}</p>}
 
-                <button type="submit" disabled={busy} className="checkout-pay-btn">
-                  {busy ? (
-                    <span className="checkout-pay-btn__loading">
-                      <span className="checkout-spinner" aria-hidden="true" />
-                      Preparing payment…
-                    </span>
-                  ) : (
-                    'Continue to payment'
-                  )}
-                </button>
+                <MotiveActionButton
+                  type="submit"
+                  state={busy ? MOTIVE_ACTION_STATES.PROCESSING : MOTIVE_ACTION_STATES.IDLE}
+                  idleLabel="Continue to payment"
+                  processingLabel="Preparing payment…"
+                  disabled={busy}
+                  showIcon={busy}
+                  statusMessage={busy ? 'Please keep this page open.' : ''}
+                />
               </form>
             ) : (
               <>
@@ -421,7 +485,12 @@ export default function Checkout() {
                       ],
                     }}
                   >
-                    <PaymentForm orderDraft={orderDraft} onPaid={onPaid} theme={theme} />
+                    <PaymentForm
+                      orderDraft={orderDraft}
+                      onPaid={onPaid}
+                      theme={theme}
+                      onPayStateChange={onPayStateChange}
+                    />
                   </Elements>
                 ) : (
                   <p className="checkout-error">Stripe could not load. Check the publishable key.</p>
@@ -439,13 +508,22 @@ export default function Checkout() {
             mobileOpen={summaryOpen}
             onToggleMobile={() => setSummaryOpen((v) => !v)}
             paySlot={clientSecret ? (
-              <button
+              <MotivePaymentButton
                 type="submit"
                 form="checkout-pay-form"
-                className="checkout-pay-btn checkout-pay-btn--summary"
-              >
-                {formatPayLabel(summaryTotal, summaryCurrency)}
-              </button>
+                className="checkout-pay-btn--summary"
+                state={payUi.state}
+                amount={summaryTotal}
+                currency={summaryCurrency}
+                errorMessage={payUi.error}
+                showStatus={false}
+                disabled={
+                  payUi.state === MOTIVE_ACTION_STATES.PROCESSING
+                  || payUi.state === MOTIVE_ACTION_STATES.VALIDATING
+                  || payUi.state === MOTIVE_ACTION_STATES.PENDING
+                  || payUi.state === MOTIVE_ACTION_STATES.SUCCESS
+                }
+              />
             ) : null}
           />
         </div>
